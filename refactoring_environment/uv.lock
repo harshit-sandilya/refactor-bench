@@ -1616,7 +1616,12 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "openenv-core" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
     { name = "pytest-json-report" },
+    { name = "pyyaml" },
+    { name = "radon" },
+    { name = "ruff" },
     { name = "unidiff" },
 ]
 
@@ -1624,10 +1629,6 @@ dependencies = [
 dev = [
     { name = "mypy" },
     { name = "pylint" },
-    { name = "pytest" },
-    { name = "pytest-cov" },
-    { name = "radon" },
-    { name = "ruff" },
 ]
 
 [package.metadata]
@@ -1635,11 +1636,12 @@ requires-dist = [
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.10.0" },
     { name = "openenv-core", specifier = ">=0.2.1" },
     { name = "pylint", marker = "extra == 'dev'", specifier = ">=3.2.0" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0.0" },
-    { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=4.0.0" },
+    { name = "pytest", specifier = ">=8.0.0" },
+    { name = "pytest-cov", specifier = ">=4.0.0" },
     { name = "pytest-json-report", specifier = ">=1.5.0" },
-    { name = "radon", marker = "extra == 'dev'", specifier = ">=6.0.1" },
-    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.5.0" },
+    { name = "pyyaml", specifier = ">=6.0" },
+    { name = "radon", specifier = ">=6.0.1" },
+    { name = "ruff", specifier = ">=0.5.0" },
     { name = "unidiff", specifier = ">=0.7.5" },
 ]
 provides-extras = ["dev"]
@@ -2536,8 +2538,8 @@ name = "secretstorage"
 version = "3.5.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cryptography", marker = "sys_platform != 'emscripten' and sys_platform != 'win32'" },
-    { name = "jeepney", marker = "sys_platform != 'emscripten' and sys_platform != 'win32'" },
+    { name = "cryptography" },
+    { name = "jeepney" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/1c/03/e834bcd866f2f8a49a85eaff47340affa3bfa391ee9912a952a1faa68c7b/secretstorage-3.5.0.tar.gz", hash = "sha256:f04b8e4689cbce351744d5537bf6b1329c6fc68f91fa666f60a380edddcd11be", size = 19884, upload-time = "2025-11-23T19:02:53.191Z" }
 wheels = [

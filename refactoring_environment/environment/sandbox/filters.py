@@ -30,14 +30,24 @@ def _parse_gitignore(repo_root: Path) -> list[str]:
 def make_ignore_fn(repo_root: Path):
     """
     Returns a shutil.copytree-compatible ignore callable.
-    Always skips .git regardless of .gitignore contents.
+    Always skips .git and coverage/cache artefacts regardless of .gitignore.
     """
     patterns = _parse_gitignore(repo_root)
+    always_skip = {
+        ".git",
+        ".coverage",
+        ".coverage.xml",
+        "__pycache__",
+        ".pytest_cache",
+        ".ruff_cache",
+        ".mypy_cache",
+        ".DS_Store",
+    }
 
     def _ignore(src: str, names: list[str]) -> list[str]:
         ignored: list[str] = []
         for name in names:
-            if name == ".git":
+            if name in always_skip or name.startswith(".coverage."):
                 ignored.append(name)
                 continue
             for pattern in patterns:

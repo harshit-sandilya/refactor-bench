@@ -39,6 +39,34 @@ def mock_file_handler() -> Mock:
     mock_context = Mock()
     mock_context.file_tree = []
     handler.context = mock_context
+
+    def _list_python_files(exclude_patterns=None):
+        exclude_patterns = exclude_patterns or []
+        import fnmatch
+
+        files = []
+        for entry in mock_context.file_tree:
+            if getattr(entry, "is_dir", False):
+                continue
+            path = entry.path
+            if not path.endswith(".py"):
+                continue
+            excluded = any(fnmatch.fnmatch(path, pat) for pat in exclude_patterns)
+            # Also treat tests/ paths as excluded when pattern contains tests
+            if any("test" in pat for pat in exclude_patterns):
+                parts = path.replace("\\", "/").split("/")
+                name = parts[-1]
+                if (
+                    any(p.startswith("test") for p in parts[:-1])
+                    or name.startswith("test_")
+                    or name.endswith("_test.py")
+                ):
+                    excluded = True
+            if not excluded:
+                files.append(path)
+        return files
+
+    handler.list_python_files.side_effect = _list_python_files
     return handler
 
 
@@ -98,11 +126,12 @@ class TestLintGraderComputeMetrics:
         result = lint_grader._compute_metrics()
         assert result == {"count": 0}
 
-        # Verify ruff was called correctly (with full path)
-        expected_cmd = 'ruff check --output-format json "/tmp/test/test.py"'
-        mock_executor.run.assert_called_once_with(
-            RunShellParams(command=expected_cmd, timeout_sec=30, workdir=".")
-        )
+        # Verify ruff was called correctly (relative path from sandbox cwd)
+        call_args = mock_executor.run.call_args[0][0]
+        assert "ruff check --output-format json" in call_args.command
+        assert '"test.py"' in call_args.command
+        assert call_args.timeout_sec == 30
+        assert call_args.workdir == "."
 
     def test_ruff_success_with_violations(
         self, lint_grader: LintGrader, mock_executor: Mock, mock_file_handler: Mock
@@ -363,6 +392,28 @@ class TestLintGraderIntegration:
         ]
         mock_handler.context.file_tree = entries
 
+        def _list_python_files(exclude_patterns=None):
+            exclude_patterns = exclude_patterns or []
+            import fnmatch
+
+            out = []
+            for entry in entries:
+                path = entry.path
+                if any(fnmatch.fnmatch(path, pat) for pat in exclude_patterns):
+                    continue
+                parts = path.replace("\\", "/").split("/")
+                name = parts[-1]
+                if (
+                    any(p.startswith("test") for p in parts[:-1])
+                    or name.startswith("test_")
+                    or name.endswith("_test.py")
+                ):
+                    continue
+                out.append(path)
+            return out
+
+        mock_handler.list_python_files.side_effect = _list_python_files
+
         # Test the grader
         spec = GraderSpec(weight=0.5, target_coverage=0.80)
         executor = Mock(spec=ShellExecutor)
@@ -371,7 +422,6 @@ class TestLintGraderIntegration:
         source_files = grader._source_files()
 
         # Should only include main.py, exclude test files
-        assert len(source_files) == 1
-        assert str(tmp_path / "main.py") in source_files
-        assert str(tmp_path / "test_main.py") not in source_files
-        assert str(tmp_path / "tests" / "integration.py") not in source_files
+        assert source_files == ["main.py"]
+        assert "test_main.py" not in source_files
+        assert "tests/integration.py" not in source_files

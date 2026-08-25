@@ -20,10 +20,9 @@ class RefactorAction(Action):
     @model_validator(mode="after")
     def validate_params(self) -> "RefactorAction":
         expected_cls = _PARAMS_MAP[self.action_type]
-        if self.action_type == ActionType.submit and not self.params:
-            self.params = {}
+        raw_params = self.params or {}
         try:
-            validated = expected_cls(**self.params).model_dump()
+            validated = expected_cls(**raw_params).model_dump()
             object.__setattr__(self, "params", validated)
         except Exception as exc:
             raise ValueError(

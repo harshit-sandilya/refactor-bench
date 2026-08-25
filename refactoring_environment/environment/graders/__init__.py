@@ -33,12 +33,13 @@ class GraderDispatcher:
         executor: ShellExecutor,
         file_handler: FileHandler,
     ) -> None:
+        self._scenario = scenario
         self._graders: list[BaseGrader] = parse_graders(
             scenario_graders=getattr(scenario, "graders", {}),
             executor=executor,
             file_handler=file_handler,
         )
-        self.violations = []
+        self.violations: list[str] = []
         logger.info(
             "GraderDispatcher ready — task=%r  graders=%s",
             scenario.task_id,
@@ -66,7 +67,7 @@ class GraderDispatcher:
         feedbacks: list[str] = []
         errors: list[str] = []
         tool_errors: list[str] = []
-        penalties: list[float] = []
+        penalties: list[str] = []
 
         for grader, result in results:
             gid = grader.grader_id

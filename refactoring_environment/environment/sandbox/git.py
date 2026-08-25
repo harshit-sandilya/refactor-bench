@@ -1,11 +1,15 @@
 """
-refactoring_environment/environment/sandbox/_git.py
+refactoring_environment/environment/sandbox/git.py
 
 GitHandler
 ----------
 Owns all git operations inside the sandbox.
 Every step commits → no untracked/unstaged files ever exist mid-episode.
 status() is used internally to guard against empty commits.
+
+Some restricted environments (e.g. sandboxed CI/IDE runners) block creation of
+``.git/hooks`` and ``.git/config``.  We therefore fall back to a minimal manual
+repo skeleton when ``git init`` fails, then proceed with add/commit as usual.
 """
 
 from __future__ import annotations
@@ -13,7 +17,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from ...models_internal.actions import GitDiffParams, RunShellParams
-from ...models_internal.observations import GitStatus
+from ...models_internal.observations import ExecutionContext, GitStatus
 from .runner import ShellExecutor
 
 _GIT_ENV = {
@@ -32,16 +36,14 @@ class GitHandler:
         """
         self._root = root
         self._executor = executor
-        steps = [
-            "git init -q -b main",
-            "git add -A",
-            "git commit -q -m 'reset'",
-            "git tag reset",
-        ]
-        for cmd in steps:
-            self._run(cmd)
+        self._init_repository()
 
         sha = self._head_sha()
+        if not sha:
+            raise RuntimeError(
+                f"Git repository initialization failed in {self._root}: "
+                "no HEAD commit after reset."
+            )
         self._baseline_commit = sha
         self._current_commit = sha
 
@@ -55,9 +57,19 @@ class GitHandler:
         if not self.status().has_changes:
             return None
 
-        self._run("git add -A")
-        self._run(f"git commit -q -m 'step {step}'")
+        add = self._run("git add -A")
+        if add.return_code not in (0, None):
+            raise RuntimeError(f"git add failed: {add.stderr or add.run_error}")
+
+        commit = self._run(f"git commit -q -m 'step {step}'")
+        if commit.return_code not in (0, None):
+            raise RuntimeError(
+                f"git commit failed: {commit.stderr or commit.run_error}"
+            )
+
         sha = self._head_sha()
+        if not sha:
+            raise RuntimeError("git commit produced no HEAD SHA")
         self._current_commit = sha
         return sha
 
@@ -102,7 +114,7 @@ class GitHandler:
 
         # diff --stat for the summary line
         stat_result = self._run("git diff --stat HEAD")
-        diff_stat = (stat_result.stdout or "").strip()
+        diff_stat = (stat_result.stdout or "").strip() or None
 
         return GitStatus(
             staged_files=staged,
@@ -115,19 +127,82 @@ class GitHandler:
 
     @property
     def baseline_commit(self) -> str:
-        if self._baseline_commit is None:
-            raise RuntimeError("GitHandler.init() has not been called yet.")
         return self._baseline_commit
 
     @property
     def current_commit(self) -> str:
-        if self._current_commit is None:
-            raise RuntimeError("GitHandler.init() has not been called yet.")
         return self._current_commit
 
     # ── Private ───────────────────────────────────────────────────────
 
-    def _run(self, command: str) -> any:
+    def _init_repository(self) -> None:
+        """Create a usable git repo, with a hooks/config-free fallback."""
+        init = self._run("git init -q -b main")
+        if init.return_code not in (0, None) or not self._git_ready():
+            self._ensure_minimal_git_dir()
+
+        if not self._git_ready():
+            raise RuntimeError(
+                f"Unable to initialize git repository at {self._root}. "
+                f"git init error: {init.stderr or init.run_error}"
+            )
+
+        add = self._run("git add -A")
+        if add.return_code not in (0, None):
+            raise RuntimeError(f"git add failed during reset: {add.stderr or add.run_error}")
+
+        commit = self._run("git commit -q -m 'reset'")
+        if commit.return_code not in (0, None):
+            raise RuntimeError(
+                f"git commit failed during reset: {commit.stderr or commit.run_error}"
+            )
+
+        tag = self._run("git tag reset")
+        if tag.return_code not in (0, None):
+            # Non-fatal if tag already exists; fatal if HEAD can't be tagged.
+            existing = self._run("git rev-parse reset")
+            if existing.return_code not in (0, None):
+                raise RuntimeError(
+                    f"git tag reset failed: {tag.stderr or tag.run_error}"
+                )
+
+    def _ensure_minimal_git_dir(self) -> None:
+        """
+        Build the minimum ``.git`` layout without ``hooks/`` or ``config``.
+
+        Restricted sandboxes often deny creating those two paths.  Git still
+        accepts a repo that has objects/, refs/, info/, and HEAD.
+        """
+        git_dir = self._root / ".git"
+        for rel in ("objects", "refs/heads", "refs/tags", "info"):
+            (git_dir / rel).mkdir(parents=True, exist_ok=True)
+
+        head = git_dir / "HEAD"
+        if not head.exists() or not head.read_text(encoding="utf-8").strip():
+            head.write_text("ref: refs/heads/main\n", encoding="utf-8")
+
+        exclude = git_dir / "info" / "exclude"
+        if not exclude.exists():
+            exclude.write_text("", encoding="utf-8")
+
+        description = git_dir / "description"
+        if not description.exists():
+            description.write_text(
+                "Refactoring environment sandbox repository\n", encoding="utf-8"
+            )
+
+    def _git_ready(self) -> bool:
+        """True when this directory is a git work tree we can operate on."""
+        head = self._root / ".git" / "HEAD"
+        objects = self._root / ".git" / "objects"
+        refs = self._root / ".git" / "refs"
+        if not (head.is_file() and objects.is_dir() and refs.is_dir()):
+            return False
+        # Reject parent-repo leakage: status must succeed inside our root.
+        probe = self._run("git rev-parse --is-inside-work-tree")
+        return (probe.stdout or "").strip() == "true"
+
+    def _run(self, command: str) -> ExecutionContext:
         """Internal git run — never surfaces to agent ExecutionContext."""
         return self._executor.run(
             RunShellParams(command=command, timeout_sec=30, workdir="."),
@@ -139,7 +214,7 @@ class GitHandler:
             RunShellParams(command="git rev-parse HEAD", timeout_sec=10, workdir="."),
             env_extra=_GIT_ENV,
         )
-        return result.stdout.strip() if result.stdout else ""
+        return (result.stdout or "").strip()
 
     def __repr__(self) -> str:
         return (

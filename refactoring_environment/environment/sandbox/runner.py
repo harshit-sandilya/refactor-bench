@@ -94,6 +94,18 @@ class ShellExecutor:
         cwd = self._resolve_workdir(params.workdir)
         env = {**os.environ, **(env_extra or {})}
         env["PYTHONDONTWRITEBYTECODE"] = "1"
+        # Ensure the active interpreter's bin dir is first on PATH so that
+        # ``python -m pytest`` / ``python -m ruff`` resolve to this venv.
+        # Do NOT Path.resolve() — that follows the venv symlink to the base
+        # interpreter and drops the venv's scripts directory.
+        import sys
+
+        venv_bin = str(Path(sys.executable).parent)
+        path_parts = [p for p in env.get("PATH", "").split(os.pathsep) if p]
+        if venv_bin not in path_parts:
+            env["PATH"] = os.pathsep.join([venv_bin, *path_parts])
+        # Force consistent python for -m invocations inside the sandbox.
+        env["REFENV_PYTHON"] = sys.executable
 
         timed_out = False
         stdout = stderr = ""

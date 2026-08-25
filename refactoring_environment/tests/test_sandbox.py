@@ -253,7 +253,12 @@ class TestEditFile:
 
     def test_edit_with_new_content(self, sandbox: SandboxEnv) -> None:
         tree = sandbox.file_handler._build_tree()
-        target = next(e.path for e in tree if not e.is_dir)
+        # Prefer a non-test source file so we do not trip no_edit invariants.
+        target = next(
+            e.path
+            for e in tree
+            if not e.is_dir and not e.path.startswith("tests/") and "/test" not in e.path
+        )
 
         obs = _step(
             sandbox,
@@ -282,7 +287,11 @@ class TestEditFile:
 
     def test_edit_with_unified_diff(self, sandbox: SandboxEnv) -> None:
         tree = sandbox.file_handler._build_tree()
-        target = next(e.path for e in tree if not e.is_dir)
+        target = next(
+            e.path
+            for e in tree
+            if not e.is_dir and not e.path.startswith("tests/") and "/test" not in e.path
+        )
 
         # First write a known file so diff applies cleanly
         _step(

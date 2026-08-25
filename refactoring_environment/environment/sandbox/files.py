@@ -330,9 +330,18 @@ class FileHandler:
 
             filtered = []
             for f in py_files:
+                if _is_test_path(f):
+                    # Common caller intent: skip tests when patterns mention tests.
+                    if any("test" in pat for pat in exclude_patterns):
+                        continue
                 excluded = False
                 for pattern in exclude_patterns:
-                    if fnmatch.fnmatch(f, pattern):
+                    name = Path(f).name
+                    if (
+                        fnmatch.fnmatch(f, pattern)
+                        or fnmatch.fnmatch(name, pattern)
+                        or fnmatch.fnmatch(f, pattern.replace("**/", ""))
+                    ):
                         excluded = True
                         break
                 if not excluded:
@@ -340,3 +349,13 @@ class FileHandler:
             py_files = filtered
 
         return py_files
+
+
+def _is_test_path(path: str) -> bool:
+    parts = path.replace("\\", "/").split("/")
+    name = parts[-1]
+    return (
+        any(p == "tests" or p == "test" or p.startswith("test") for p in parts[:-1])
+        or name.startswith("test_")
+        or name.endswith("_test.py")
+    )

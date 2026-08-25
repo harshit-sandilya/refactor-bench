@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import tempfile
 from pathlib import Path
 from typing import ClassVar
@@ -80,7 +81,6 @@ class CoverageGrader(BaseGrader):
             "branch_coverage": True,
             "target_coverage": 0.80,
         }
-        repo_path = self.file_handler.root
         timeout = int(cfg.get("timeout", 60))
         test_paths = cfg.get("test_paths", ["tests/"])
         src_paths = cfg.get("source_paths", ["."])
@@ -92,7 +92,8 @@ class CoverageGrader(BaseGrader):
             pytest_json = tmp_path / "pytest_report.json"
 
             cmd = [
-                "python",
+                f'COVERAGE_FILE="{tmp_path / "coverage.db"}"',
+                f'"{sys.executable}"',
                 "-m",
                 "pytest",
                 "--tb=no",
@@ -116,17 +117,40 @@ class CoverageGrader(BaseGrader):
                     timed_out=True,
                     run_error=f"pytest timed out after {timeout}s",
                 )
-            if (
-                hasattr(result, "run_error")
-                and result.run_error
-                and result.run_error.strip()
-            ):
-                return _empty_metrics(run_error=result.run_error)
-            # Check return_code only if it exists and is not 0
-            if hasattr(result, "return_code") and result.return_code != 0:
-                return _empty_metrics(run_error=result.stderr or "pytest failed")
 
-            passed, failed, errors = _parse_counts(pytest_json, result.stdout)
+            # pytest exit codes:
+            #   0 = all passed, 1 = tests failed — both are successful runs.
+            #   >=2 = usage/internal error — treat as tool failure.
+            rc = result.return_code if isinstance(result.return_code, int) else None
+            stderr = result.stderr if isinstance(result.stderr, str) else None
+            run_error = result.run_error if isinstance(result.run_error, str) else None
+
+            if rc is None and run_error:
+                return _empty_metrics(run_error=run_error)
+
+            if rc is not None and rc not in (0, 1):
+                return _empty_metrics(
+                    run_error=stderr
+                    or run_error
+                    or f"pytest failed with exit code {rc}"
+                )
+
+            passed, failed, errors = _parse_counts(
+                pytest_json, result.stdout if isinstance(result.stdout, str) else ""
+            )
+            # If the JSON report is missing and we got nothing from stdout,
+            # fall back to treating it as a tool error.
+            if (
+                passed == failed == errors == 0
+                and rc == 1
+                and not pytest_json.exists()
+            ):
+                return _empty_metrics(
+                    run_error=stderr
+                    or run_error
+                    or "pytest produced no parseable results"
+                )
+
             total = passed + failed + errors
             line_cov, branch_cov, per_file = _parse_coverage(cov_json)
 

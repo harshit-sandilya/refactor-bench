@@ -59,6 +59,7 @@ from __future__ import annotations
 import ast
 import json
 import subprocess
+import sys
 from pathlib import Path
 from typing import ClassVar
 
@@ -77,14 +78,14 @@ from ..analysis.complexity_analysis import (
 
 def _run_radon(repo_path: Path, timeout: int) -> tuple[dict, str]:
     """
-    Run ``radon cc --json <path>`` and return (by_file_dict, error_str).
+    Run ``python -m radon cc --json <path>`` and return (by_file_dict, error_str).
 
     by_file_dict shape:
       { "rel/path.py": [{"name": str, "cc": int, "grade": str, "file": str}] }
     """
     try:
         result = subprocess.run(
-            ["radon", "cc", "--json", str(repo_path)],
+            [sys.executable, "-m", "radon", "cc", "--json", str(repo_path)],
             capture_output=True,
             text=True,
             timeout=timeout,

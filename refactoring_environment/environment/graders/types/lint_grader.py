@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import logging
+import sys
 
 from ....models_internal.actions import RunShellParams
 from .base import BaseGrader, GradeResult
@@ -23,7 +24,11 @@ class LintGrader(BaseGrader):
         if not py_files:
             return {"count": 0}
 
-        cmd = "ruff check --output-format json " + " ".join(f'"{f}"' for f in py_files)
+        py = sys.executable
+        cmd = (
+            f'"{py}" -m ruff check --output-format json '
+            + " ".join(f'"{f}"' for f in py_files)
+        )
         result = self.executor.run(
             RunShellParams(command=cmd, timeout_sec=30, workdir=".")
         )
@@ -103,21 +108,11 @@ class LintGrader(BaseGrader):
         )
 
     def _source_files(self) -> list[str]:
-        root = self.file_handler.root
-        return [
-            str(root / entry.path)
-            for entry in self.file_handler.context.file_tree
-            if not entry.is_dir
-            and entry.path.endswith(".py")
-            and not _is_test_file(entry.path)
-        ]
+        """List non-test Python files relative to the sandbox root.
 
-
-def _is_test_file(path: str) -> bool:
-    parts = path.replace("\\", "/").split("/")
-    name = parts[-1]
-    return (
-        any(p.startswith("test") for p in parts[:-1])
-        or name.startswith("test_")
-        or name.endswith("_test.py")
-    )
+        Uses ``list_python_files`` so results do not depend on whatever
+        ``file_tree`` the agent last viewed via list_directory.
+        """
+        return self.file_handler.list_python_files(
+            exclude_patterns=["test_*.py", "*_test.py", "tests/**", "**/tests/**"]
+        )
