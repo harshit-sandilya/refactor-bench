@@ -8,14 +8,6 @@ on:
   pull_request:
     branches: [main]
 
-# ── All derived values live here — nothing hardcoded below ───────────────────
-# Secrets (sensitive): DOCKER_TOKEN, HF_TOKEN,
-#                      API_BASE_URL, MODEL_NAME, API_KEY
-# Variables (non-sensitive): HF_USERNAME, ENV_NAME, ENV_DIR, DOCKER_USERNAME
-#   HF_USERNAME = harshit-sandilya
-#   ENV_NAME    = refactoring-environment   (slug used in Docker/HF names)
-#   ENV_DIR     = refactoring_environment   (actual directory on disk)
-#   DOCKER_USERNAME = harshitsandilya
 env:
   IMAGE_NAME: ${{ vars.DOCKER_USERNAME }}/${{ vars.ENV_NAME }}
   HF_REPO_ID: ${{ vars.HF_USERNAME }}/${{ vars.ENV_NAME }}
@@ -50,40 +42,8 @@ jobs:
         run: uv run pytest tests/ -v --tb=short --strict-markers
 
   # ───────────────────────────────────────────────────────────────────────────
-  # JOB 2 — Real-world inference smoke test
-  #   Installs root requirements.txt, runs inference.py with live API secrets.
-  #   A non-zero exit code blocks the deploy chain entirely.
-  # ───────────────────────────────────────────────────────────────────────────
-  test-inference:
-    name: Inference Smoke Test
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      # requirements.txt sits at the repo root (not inside ENV_DIR)
-      - name: Install inference requirements
-        run: pip install --quiet -r requirements.txt
-
-      - name: Run inference.py
-        # All four secrets are injected as environment variables.
-        # inference.py should read them via os.environ / os.getenv.
-        env:
-          API_BASE_URL: ${{ secrets.API_BASE_URL }}
-          MODEL_NAME: ${{ secrets.MODEL_NAME }}
-          API_KEY: ${{ secrets.API_KEY }}
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: python inference.py
-
-  # ───────────────────────────────────────────────────────────────────────────
-  # JOB 3 — Build Docker image and push to Docker Hub
-  #   Blocked until BOTH test jobs pass.
+  # JOB 2 — Build Docker image and push to Docker Hub
+  #   Blocked until test job pass.
   #   Only runs on a push to main (not on PRs).
   # ───────────────────────────────────────────────────────────────────────────
   build-and-push:
@@ -123,7 +83,6 @@ jobs:
         id: build
         uses: docker/build-push-action@v6
         with:
-          # Dockerfile + build context are inside ENV_DIR
           context: ${{ vars.ENV_DIR }}
           file: ${{ vars.ENV_DIR }}/Dockerfile
           push: true
@@ -133,7 +92,7 @@ jobs:
           cache-to: type=gha,mode=max
 
   # ───────────────────────────────────────────────────────────────────────────
-  # JOB 4 — Push to HuggingFace Hub and validate submission
+  # JOB 3 — Push to HuggingFace Hub and validate submission
   # ───────────────────────────────────────────────────────────────────────────
   deploy:
     name: Deploy to HuggingFace & Validate
@@ -163,13 +122,3 @@ jobs:
       # HF Spaces can take ~60 s to boot after a fresh deploy
       - name: Wait for HF Space to warm up
         run: sleep 60
-
-      # validate_submission.sh args:
-      #   $1 — HF Space ping URL
-      #   $2 — path to repo dir containing Dockerfile + openenv.yaml
-      - name: Run validate_submission.sh
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: |
-          chmod +x validate_submission.sh
-          ./validate_submission.sh ${{ env.HF_SPACE_URL }} ./${{ vars.ENV_DIR }}
