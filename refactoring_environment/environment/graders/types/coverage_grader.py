@@ -109,7 +109,8 @@ class CoverageGrader(BaseGrader):
             # Convert list to string
             cmd_str = " ".join(cmd)
             result = self.executor.run(
-                RunShellParams(command=cmd_str, timeout_sec=timeout, workdir=".")
+                RunShellParams(command=cmd_str, timeout_sec=timeout, workdir="."),
+                max_output_bytes=None,
             )
 
             if result.timed_out:

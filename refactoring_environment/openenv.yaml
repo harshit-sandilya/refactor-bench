@@ -6,7 +6,7 @@ app: app:app
 port: 8000
 version: "1.0.0"
 description: "Advanced AI agent training environment for real-world Python code refactoring tasks"
-author: "Your Name"
+author: "Harshit Sandilya"
 tags:
   - real-world
   - code-refactoring

@@ -128,7 +128,9 @@ class TestLintGraderComputeMetrics:
 
         # Verify ruff was called correctly (relative path from sandbox cwd)
         call_args = mock_executor.run.call_args[0][0]
-        assert "ruff check --output-format json" in call_args.command
+        assert "ruff check" in call_args.command
+        assert "--output-format json" in call_args.command
+        assert "--select F,E,W,B" in call_args.command
         assert '"test.py"' in call_args.command
         assert call_args.timeout_sec == 30
         assert call_args.workdir == "."

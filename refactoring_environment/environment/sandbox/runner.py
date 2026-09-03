@@ -75,6 +75,8 @@ class ShellExecutor:
         self,
         params: RunShellParams,
         env_extra: dict[str, str] | None = None,
+        *,
+        max_output_bytes: int | None = _8_KB,
     ) -> ExecutionContext:
         """
         Run params.command inside the sandbox.
@@ -83,12 +85,13 @@ class ShellExecutor:
         ----------
         params:
             RunShellParams — carries command, timeout_sec, workdir.
-        is_internal:
-            When True (git ops, file ops) returns a blank ExecutionContext
-            so the agent observation is never polluted.
         env_extra:
             Additional env vars merged on top of os.environ.
             Used by GitHandler to inject GIT_AUTHOR_* vars.
+        max_output_bytes:
+            Cap on stdout/stderr size returned to the caller.
+            Defaults to 8 KB for agent-facing shell output. Pass ``None``
+            for internal grader tools that need complete JSON payloads.
         """
         effective_timeout = min(params.timeout_sec, self._wall_timeout)
         cwd = self._resolve_workdir(params.workdir)
@@ -150,8 +153,8 @@ class ShellExecutor:
 
         return ExecutionContext(
             command=params.command,
-            stdout=self._truncate(stdout),
-            stderr=self._truncate(stderr),
+            stdout=self._truncate(stdout, max_output_bytes),
+            stderr=self._truncate(stderr, max_output_bytes),
             return_code=returncode,
             timed_out=timed_out,
             run_error=run_error,
@@ -172,13 +175,16 @@ class ShellExecutor:
         return target
 
     @staticmethod
-    def _truncate(text: str) -> str | None:
+    def _truncate(text: str, max_bytes: int | None = _8_KB) -> str | None:
         if not text:
             return None
-        if len(text.encode("utf-8")) <= _8_KB:
+        if max_bytes is None:
             return text
-        truncated = text.encode("utf-8")[:_8_KB].decode("utf-8", errors="replace")
-        return truncated + "\n… [truncated to 8 KB]"
+        encoded = text.encode("utf-8")
+        if len(encoded) <= max_bytes:
+            return text
+        truncated = encoded[:max_bytes].decode("utf-8", errors="replace")
+        return truncated + f"\n… [truncated to {max_bytes} bytes]"
 
     def __repr__(self) -> str:
         return f"ShellExecutor(root={self._root}, wall_timeout={self._wall_timeout}s)"

@@ -25,12 +25,18 @@ class LintGrader(BaseGrader):
             return {"count": 0}
 
         py = sys.executable
+        # Scope to rule families the scenarios plant (F/E/W/B). Full
+        # default ruff enables pyupgrade (UP*) which is version-noisy and
+        # unrelated to the intentional lint-cleanup task design.
         cmd = (
-            f'"{py}" -m ruff check --output-format json '
+            f'"{py}" -m ruff check --select F,E,W,B --output-format json '
             + " ".join(f'"{f}"' for f in py_files)
         )
         result = self.executor.run(
-            RunShellParams(command=cmd, timeout_sec=30, workdir=".")
+            RunShellParams(command=cmd, timeout_sec=30, workdir="."),
+            # Graders need the full ruff JSON payload — agent-facing 8 KB
+            # truncation would corrupt large violation lists mid-object.
+            max_output_bytes=None,
         )
 
         if result.timed_out:

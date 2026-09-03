@@ -1,7 +1,8 @@
 .vscode
 .omc
 __pycache__
-.venv
+.venv/
+venv/
 *.egg-info
 .ruff_cache
 .mypy_cache
