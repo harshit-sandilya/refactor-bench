@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/mixed-gitlog-parser"
+version = "1.0.0"
+description = "The gitlog package (gitlog/parser.py turns `git log --numstat` text into commit dicts, gitlog/stats.py aggregates author, file-churn and summary statistics) needs a combined cleanup. ruff (F,E,W,B) reports 13 findings: unused imports (json, os), a bare except in parse_numstat, comparisons to None an"
+authors = []
+keywords = ["refactoring", "python", "train", "lint", "symbol", "style", "coverage"]
+
+[metadata]
+split = "train"
+difficulty = "medium"
+max_steps = 20
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

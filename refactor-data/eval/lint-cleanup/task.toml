@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/lint-cleanup"
+version = "1.0.0"
+description = "A data-processing utility module ships with 10 lint violations (`ruff check --select F,E,W,B`): four unused imports (F401), a bare except clause (E722), a mutable default argument (B006), a comparison to None with == (E711), an unused loop variable (B007), an unused local variable (F841) and an ambi"
+authors = []
+keywords = ["refactoring", "python", "eval", "lint", "symbol", "style", "coverage"]
+
+[metadata]
+split = "eval"
+difficulty = "easy"
+max_steps = 15
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

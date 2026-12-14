@@ -1,0 +1,49 @@
+slug: style-gym-membership
+name: "Gym Membership Style Enforcement"
+description: >
+  membership.py (gym plans, quotes, freezes and upgrades) violates the
+  Google Python Style Guide in every dimension the style grader checks.
+  Naming: lower-case module constants (base_fee, joining_fee), a CamelCase
+  module-level dict (PlanTable), a lower_case class (member_card), a
+  camelCase method (monthlyFee), a one-letter helper function (q) and an
+  exception class whose name does not end in "Error". Docstrings: no module
+  docstring, two classes and five public functions/methods without one, and
+  a multi-line docstring with no blank line after its summary. Imports:
+  two modules imported on one line, `from enum import Enum` (import the
+  module, not the class), and an unused os import. Type hints: most public
+  functions lack argument and return annotations. Other: a bare except, two
+  mutable list defaults, a semicolon joining statements, trailing
+  whitespace, a top-level def preceded by only one blank line, and several
+  lines longer than 80 characters. Fix all of them without changing
+  behaviour; the read-only tests only use the public functions and
+  attribute names (name, plan, billing, extras, frozen_days), so internal
+  names can be changed freely. Exceptions must stay ValueError subclasses.
+
+language: python
+max_steps: 25
+split: train        # train | test (held-out for eval)
+difficulty: medium
+
+graders:
+  style:
+    weight: 0.60
+  lint:
+    weight: 0.20
+  coverage:
+    weight: 0.15
+  symbol:
+    weight: 0.05
+
+eff_config:
+  decay_rate: 0.4
+
+invariants:
+  - type: no_edit
+    paths: ["tests/", "tests/**"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["membership.py"]
+    message: "membership.py must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

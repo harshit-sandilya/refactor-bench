@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/god-class-split"
+version = "1.0.0"
+description = "expense_ledger.py contains ExpenseLedger, a ~200-line god class that mixes four responsibilities: CSV parsing (import_csv), audit rules (validate), JSON persistence with format migration (save/load) and reporting (monthly_totals, category_report, top_expenses). Its methods are long and branchy (seve"
+authors = []
+keywords = ["refactoring", "python", "eval", "complexity", "style", "symbol", "coverage"]
+
+[metadata]
+split = "eval"
+difficulty = "hard"
+max_steps = 30
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

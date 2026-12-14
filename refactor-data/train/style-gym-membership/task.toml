@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/style-gym-membership"
+version = "1.0.0"
+description = "membership.py (gym plans, quotes, freezes and upgrades) violates the Google Python Style Guide in every dimension the style grader checks. Naming: lower-case module constants (base_fee, joining_fee), a CamelCase module-level dict (PlanTable), a lower_case class (member_card), a camelCase method (mon"
+authors = []
+keywords = ["refactoring", "python", "train", "style", "lint", "coverage", "symbol"]
+
+[metadata]
+split = "train"
+difficulty = "medium"
+max_steps = 25
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

@@ -1,0 +1,48 @@
+slug: dup-grade-reports
+name: "Duplicate Mark Filtering in Grade Reports"
+description: >
+  gradebook.py has four report functions (class_report, honour_roll, at_risk,
+  subject_averages) that each repeat the same copy-pasted block: skip marks
+  without a student/subject or with a withdrawn/excused status, normalise and
+  match the term and class, parse score and weight, range-check them, and
+  accumulate a weighted average in three parallel lists keyed through
+  `x not in list` and list.index(). class_report and honour_roll also each
+  carry their own copy of the A–F letter-grade ladder. The copies give every
+  function cyclomatic complexity 13–18, and the loops are quadratic:
+  list.index()/`in list` lookups per mark, sorting inside loops and string
+  concatenation in a loop. They also carry lint problems (unused imports,
+  `== None`, bare `except:`, `not x in y`, an unused local and an unused loop
+  variable). Extract the mark filter, the dict-based weighted-average
+  accumulator and the letter-grade mapping into shared helpers, have all four
+  functions use them, sort once outside loops, build text with join(), and
+  fix the lint issues. Done means: no function above cyclomatic complexity
+  10, no quadratic loop patterns, ruff (F,E,W,B) clean, and identical output
+  from all four public functions so the read-only tests stay green.
+
+language: python
+max_steps: 20
+split: train
+difficulty: medium
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+graders:
+  complexity:
+    weight: 0.60
+  lint:
+    weight: 0.25
+  coverage:
+    weight: 0.15
+
+eff_config:
+  decay_rate: 0.5
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["gradebook.py"]
+    message: "gradebook.py must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

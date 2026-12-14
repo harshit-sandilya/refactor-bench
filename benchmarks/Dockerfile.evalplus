@@ -1,0 +1,4 @@
+# EvalPlus test execution is unreliable on macOS (every sample times out), so
+# generations are produced on the host and *evaluated* in this Linux container.
+FROM python:3.11-slim
+RUN pip install --no-cache-dir "evalplus==0.3.1"

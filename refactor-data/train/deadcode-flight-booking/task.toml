@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/deadcode-flight-booking"
+version = "1.0.0"
+description = "A flight seat-booking service (seatmap.py and booking.py) carries dead code from retired features. seatmap.py imports a module it never uses, keeps a random-seat kiosk helper and a group seat-hold class that nothing calls (plus the import only that helper needs), assigns a local variable it never re"
+authors = []
+keywords = ["refactoring", "python", "train", "symbol", "lint", "coverage"]
+
+[metadata]
+split = "train"
+difficulty = "easy"
+max_steps = 15
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

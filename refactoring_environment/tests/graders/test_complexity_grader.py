@@ -13,21 +13,17 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from refactoring_environment.environment.graders.types.complexity_grader import (
+from refactoring_environment.graders.types.complexity_grader import (
     ComplexityGrader,
     _cc_cost,
     _collect_cc_metrics,
     _run_radon,
 )
-from refactoring_environment.environment.graders.types.base import GradeResult
-from refactoring_environment.models_internal.grader_spec import GraderSpec
-from refactoring_environment.models_internal.observations import (
-    GraderContext,
-    RewardContext,
-)
-from refactoring_environment.environment.registry.scenario import ScenarioSpec
-from refactoring_environment.environment.sandbox.files import FileHandler
-from refactoring_environment.environment.sandbox.runner import ShellExecutor
+from refactoring_environment.graders.types.base import GradeResult
+from refactoring_environment.graders._shell import GraderSpec
+from refactoring_environment.tasks.scenario import ScenarioSpec
+from refactoring_environment.workspace import Workspace as FileHandler
+from refactoring_environment.workspace import Workspace as ShellExecutor
 
 
 # ── Fixtures ──────────────────────────────────────────────────────────────────
@@ -42,7 +38,7 @@ def mock_executor() -> Mock:
 @pytest.fixture
 def mock_file_handler(tmp_path: Path) -> Mock:
     """Mock FileHandler for testing."""
-    handler = Mock(spec=FileHandler)
+    handler = Mock()  # stands in for workspace.Workspace
     handler.root = tmp_path
     return handler
 
@@ -290,8 +286,8 @@ def complex_func(x, y, z):
             result = complexity_grader.grade()
 
         assert isinstance(result, GradeResult)
-        assert result.score > 0  # Should still be positive, just lower
-        assert result.score < 1.0
+        # both costs doubled: -0.55·1 - 0.45·1 (signed, proportional)
+        assert result.score == -1.0
 
     def test_radon_error_handling(self, complexity_grader: ComplexityGrader) -> None:
         """Test graceful handling of radon failures."""

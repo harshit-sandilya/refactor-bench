@@ -1,0 +1,46 @@
+slug: style-survey-stats
+name: "Survey Statistics Style Enforcement"
+description: >
+  A small survey-analysis package (responses.py parses Likert-scale CSV
+  answers, survey_stats.py computes per-question statistics) ignores the
+  Google Python Style Guide. survey_stats.py has no module docstring, puts
+  the local import before the stdlib ones, imports two modules on one line
+  and pulls a class straight out of collections. Helper functions and a
+  class use camelCase / lowercase names, an exception class does not end
+  in "Error", a module-level constant is lower-case, several public
+  functions, classes and methods lack docstrings, two docstrings run their
+  summary straight into the next line, and one summary line is over 80
+  characters. Most public functions have no type hints. There is also a
+  mutable default argument, a bare except, a semicolon-joined statement,
+  trailing whitespace, a missing blank line between top-level definitions
+  and an overlong code line. Fix all of it (renaming internal helpers is
+  fine, the tests only use the snake_case public API) without changing
+  behaviour; the read-only test suite must keep passing.
+
+language: python
+max_steps: 25
+split: train
+difficulty: medium
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+graders:
+  style:
+    weight: 0.65
+  lint:
+    weight: 0.20
+  coverage:
+    weight: 0.15
+
+eff_config:
+  decay_rate: 0.4
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["responses.py", "survey_stats.py"]
+    message: "responses.py and survey_stats.py must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

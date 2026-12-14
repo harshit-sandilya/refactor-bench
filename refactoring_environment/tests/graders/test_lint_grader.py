@@ -13,12 +13,12 @@ from unittest.mock import Mock
 
 import pytest
 
-from refactoring_environment.environment.graders.types.lint_grader import LintGrader
-from refactoring_environment.environment.graders.types.base import GradeResult
-from refactoring_environment.models_internal.grader_spec import GraderSpec
-from refactoring_environment.models_internal.actions import RunShellParams
-from refactoring_environment.environment.sandbox.files import FileHandler
-from refactoring_environment.environment.sandbox.runner import ShellExecutor
+from refactoring_environment.graders.types.lint_grader import LintGrader
+from refactoring_environment.graders.types.base import GradeResult
+from refactoring_environment.graders._shell import GraderSpec
+from refactoring_environment.graders._shell import RunShellParams
+from refactoring_environment.workspace import Workspace as FileHandler
+from refactoring_environment.workspace import Workspace as ShellExecutor
 
 
 # ── Fixtures ──────────────────────────────────────────────────────────────────
@@ -33,7 +33,7 @@ def mock_executor() -> Mock:
 @pytest.fixture
 def mock_file_handler() -> Mock:
     """Mock FileHandler for testing."""
-    handler = Mock(spec=FileHandler)
+    handler = Mock()  # stands in for workspace.Workspace
     handler.root = Path("/tmp/test")
     # Setup mock context with file_tree
     mock_context = Mock()
@@ -245,7 +245,7 @@ class TestLintGraderGrade:
         result = lint_grader.grade()
 
         assert isinstance(result, GradeResult)
-        assert result.score == 1.0
+        assert result.score == 0.0  # nothing to fix, nothing added: no free points
         assert result.added_violations == 0
         assert any("baseline was already clean" in fb for fb in result.feedbacks)
         assert len(result.errors) == 0
@@ -296,7 +296,7 @@ class TestLintGraderGrade:
         result = lint_grader.grade()
 
         # Score should be negative: (2-3)/2 = -0.5 -> clamped to 0.0
-        assert result.score == 0.0
+        assert result.score == -0.2  # one new violation: -(3-2)/max(2, 5)
         assert result.added_violations == 1
         assert any("regression" in err for err in result.errors)
         assert any("↑1" in fb for fb in result.feedbacks)
@@ -341,7 +341,7 @@ class TestLintGraderGrade:
 
         result = lint_grader.grade()
 
-        assert result.score == 1.0
+        assert result.score == 0.0
         assert any("ruff failed at baseline" in err for err in result.tool_errors)
 
     def test_current_tool_error(
@@ -360,7 +360,7 @@ class TestLintGraderGrade:
 
         result = lint_grader.grade()
 
-        assert result.score == 1.0  # Cannot improve from baseline when tool fails
+        assert result.score == 0.0  # a crashed linter earns nothing
         assert any("ruff failed: ruff crashed" in err for err in result.tool_errors)
 
 
@@ -383,7 +383,7 @@ class TestLintGraderIntegration:
         nested_test.write_text("def test_integration(): pass")
 
         # Create a mock file handler
-        mock_handler = Mock(spec=FileHandler)
+        mock_handler = Mock()  # stands in for workspace.Workspace
         mock_handler.root = tmp_path
 
         # Create mock file tree entries

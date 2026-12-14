@@ -1,0 +1,47 @@
+slug: types-password-policy
+name: "Password Policy Type Annotation Pass"
+description: >
+  strength.py (character-class counts, repeated-character runs, ascending
+  sequences, entropy estimate and rating) and policy.py (Violation,
+  PasswordPolicy, policy_from_config, evaluate) implement a configurable
+  password policy checker. The code is documented but completely untyped:
+  none of the public functions or methods has parameter or return
+  annotations (char_classes, longest_run, has_sequence, entropy_bits,
+  rating, Violation.as_dict, PasswordPolicy.check,
+  PasswordPolicy.is_acceptable, policy_from_config, evaluate), and the
+  constructors take a long list of unannotated keyword defaults. Add
+  precise type hints everywhere public: str / int / float / bool scalars,
+  dict[str, int] for class counts, list[Violation] for check results,
+  str | None for the optional username, Iterable[str] for class and
+  blocklist inputs, Mapping[str, Any] for configuration and dict[str, Any]
+  for reports. Keep lines within 80 characters, keep the docstrings, and
+  leave behaviour unchanged so the read-only test suite still passes.
+
+language: python
+max_steps: 15
+split: train       # train | test (held-out for eval)
+difficulty: easy
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+graders:
+  style:
+    weight: 0.85
+  coverage:
+    weight: 0.15
+
+eff_config:
+  decay_rate: 0.4 # eff = max(0, 1 - (steps/max_steps) * 0.4)
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["policy.py"]
+    message: "policy.py must not be deleted or renamed."
+  - type: file_exists
+    paths: ["strength.py"]
+    message: "strength.py must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

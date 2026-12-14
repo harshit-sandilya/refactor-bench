@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.11"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -1615,14 +1615,15 @@ name = "openenv-refactoring-environment"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "coverage" },
     { name = "openenv-core" },
+    { name = "pydantic" },
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "pytest-json-report" },
     { name = "pyyaml" },
     { name = "radon" },
     { name = "ruff" },
-    { name = "unidiff" },
 ]
 
 [package.optional-dependencies]
@@ -1633,16 +1634,17 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "coverage", specifier = "==7.13.5" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.10.0" },
-    { name = "openenv-core", specifier = ">=0.2.1" },
+    { name = "openenv-core", specifier = "==0.2.3" },
+    { name = "pydantic", specifier = "==2.12.5" },
     { name = "pylint", marker = "extra == 'dev'", specifier = ">=3.2.0" },
-    { name = "pytest", specifier = ">=8.0.0" },
-    { name = "pytest-cov", specifier = ">=4.0.0" },
-    { name = "pytest-json-report", specifier = ">=1.5.0" },
-    { name = "pyyaml", specifier = ">=6.0" },
-    { name = "radon", specifier = ">=6.0.1" },
-    { name = "ruff", specifier = ">=0.5.0" },
-    { name = "unidiff", specifier = ">=0.7.5" },
+    { name = "pytest", specifier = "==9.0.2" },
+    { name = "pytest-cov", specifier = "==7.1.0" },
+    { name = "pytest-json-report", specifier = "==1.5.0" },
+    { name = "pyyaml", specifier = "==6.0.3" },
+    { name = "radon", specifier = "==6.0.1" },
+    { name = "ruff", specifier = "==0.15.8" },
 ]
 provides-extras = ["dev"]
 
@@ -2744,15 +2746,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/02/7c/b5b7d8136f872e3f13b0584e576886de0489d7213a12de6bebf29ff6ebfc/uncalled_for-0.2.0.tar.gz", hash = "sha256:b4f8fdbcec328c5a113807d653e041c5094473dd4afa7c34599ace69ccb7e69f", size = 49488, upload-time = "2026-02-27T17:40:58.137Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ff/7f/4320d9ce3be404e6310b915c3629fe27bf1e2f438a1a7a3cb0396e32e9a9/uncalled_for-0.2.0-py3-none-any.whl", hash = "sha256:2c0bd338faff5f930918f79e7eb9ff48290df2cb05fcc0b40a7f334e55d4d85f", size = 11351, upload-time = "2026-02-27T17:40:56.804Z" },
-]
-
-[[package]]
-name = "unidiff"
-version = "0.7.5"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/a3/48/81be0ac96e423a877754153699731ef439fd7b80b4c8b5425c94ed079ebd/unidiff-0.7.5.tar.gz", hash = "sha256:2e5f0162052248946b9f0970a40e9e124236bf86c82b70821143a6fc1dea2574", size = 20931, upload-time = "2023-03-10T01:05:39.185Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/8a/54/57c411a6e8f7bd7848c8b66e4dcaffa586bf4c02e63f2280db0327a4e6eb/unidiff-0.7.5-py2.py3-none-any.whl", hash = "sha256:c93bf2265cc1ba2a520e415ab05da587370bc2a3ae9e0414329f54f0c2fc09e8", size = 14386, upload-time = "2023-03-10T01:05:36.594Z" },
 ]
 
 [[package]]

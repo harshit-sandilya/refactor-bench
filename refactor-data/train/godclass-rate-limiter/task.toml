@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/godclass-rate-limiter"
+version = "1.0.0"
+description = "rate_limiter.py holds RateLimiter, a god class that parses its own configuration (both dicts and 'tier.free=1/3; cost./search=2; block=a,b' spec strings), stores every client's token bucket as a loose dict, enforces strikes/auto-blocking, keeps global and per-endpoint metrics and renders a text repo"
+authors = []
+keywords = ["refactoring", "python", "train", "complexity", "style", "symbol", "coverage"]
+
+[metadata]
+split = "train"
+difficulty = "hard"
+max_steps = 30
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

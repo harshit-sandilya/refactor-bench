@@ -1,0 +1,49 @@
+slug: guard-cinema-seating
+name: "Cinema Seat Selection Guard-Clause Flattening"
+description: >
+  seating.py parses seat labels, validates a customer's seat selection and
+  prices tickets for a multiplex box office. Every function is written as
+  a nested if/else staircase: parse_seat buries its four error messages in
+  else branches, validate_selection nests its checks six levels deep (cyclomatic
+  complexity 13) and ticket_price chains the child / student / senior
+  concession rules through else-inside-else blocks (complexity 11). The
+  indentation pushes the age-rating message line past 80 characters, and so
+  does the summing line in order_total. validate_selection also checks each
+  label against the screening's list of taken seats and a list of already
+  chosen seats inside its loop (linear search per seat, quadratic overall)
+  and sorts the seat numbers only to compare the ends. Flatten the control
+  flow with guard clauses / early returns, extract helpers (per-label
+  checks, concession lookup) so no function exceeds complexity 10, use
+  sets for the taken/chosen lookups, and keep lines within 80 characters.
+  New helpers need Google-style docstrings and full type annotations. The
+  first problem reported for a selection (labels are checked in order),
+  every message, price and exception must stay exactly as pinned by the
+  read-only test suite.
+
+language: python
+max_steps: 20
+split: train       # train | test (held-out for eval)
+difficulty: medium
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+graders:
+  complexity:
+    weight: 0.55
+  style:
+    weight: 0.30
+  coverage:
+    weight: 0.15
+
+eff_config:
+  decay_rate: 0.4 # eff = max(0, 1 - (steps/max_steps) * 0.4)
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["seating.py"]
+    message: "seating.py must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

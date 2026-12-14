@@ -1,0 +1,45 @@
+slug: lint-cleanup-v2
+name: "Telemetry Module Lint Cleanup"
+description: >
+  telemetry.py ingests JSON sensor readings and summarises them. It fails a
+  ruff check (rule families F, E, W and B) with a mix of bug-prone
+  patterns: a regex written as a normal string with an invalid escape
+  sequence, a function that is defined twice, exceptions re-raised inside
+  except blocks without chaining the original error, a type comparison
+  using ==, f-strings with no placeholders, a datetime computed once in a
+  default argument, a comparison to True, a closure defined inside a loop
+  that captures the loop variable, lambdas assigned to names, a comparison
+  to None with ==, and a few overlong lines. It also still carries a
+  retired helper that nothing calls. Fix every violation and remove the
+  dead helper without changing observable behaviour (error messages,
+  exception causes, sort order and output formats are pinned by the
+  read-only test suite). Done means ruff reports zero violations and all
+  tests pass.
+
+language: python
+max_steps: 15
+split: test         # train | test (held-out for eval)
+difficulty: easy
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+graders:
+  lint:
+    weight: 0.60
+  symbol:
+    weight: 0.22
+  coverage:
+    weight: 0.18
+
+eff_config:
+  decay_rate: 0.5 # eff = max(0, 1 - (steps/max_steps) * 0.5)
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["telemetry.py"]
+    message: "telemetry.py must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

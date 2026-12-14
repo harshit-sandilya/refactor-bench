@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/style-survey-stats"
+version = "1.0.0"
+description = "A small survey-analysis package (responses.py parses Likert-scale CSV answers, survey_stats.py computes per-question statistics) ignores the Google Python Style Guide. survey_stats.py has no module docstring, puts the local import before the stdlib ones, imports two modules on one line and pulls a c"
+authors = []
+keywords = ["refactoring", "python", "train", "style", "lint", "coverage"]
+
+[metadata]
+split = "train"
+difficulty = "medium"
+max_steps = 25
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

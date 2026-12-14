@@ -12,7 +12,7 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from refactoring_environment.environment.graders.types.symbol_grader import (
+from refactoring_environment.graders.types.symbol_grader import (
     SymbolGrader,
     _unused_imports,
     _unused_variables,
@@ -20,10 +20,10 @@ from refactoring_environment.environment.graders.types.symbol_grader import (
     _dead_callables,
     _aggregate,
 )
-from refactoring_environment.environment.graders.types.base import GradeResult
-from refactoring_environment.models_internal.grader_spec import GraderSpec
-from refactoring_environment.environment.sandbox.files import FileHandler
-from refactoring_environment.environment.sandbox.runner import ShellExecutor
+from refactoring_environment.graders.types.base import GradeResult
+from refactoring_environment.graders._shell import GraderSpec
+from refactoring_environment.workspace import Workspace as FileHandler
+from refactoring_environment.workspace import Workspace as ShellExecutor
 
 
 # ── Fixtures ──────────────────────────────────────────────────────────────────
@@ -38,7 +38,7 @@ def mock_executor() -> Mock:
 @pytest.fixture
 def mock_file_handler(tmp_path: Path) -> Mock:
     """Mock FileHandler for testing with real file system."""
-    handler = Mock(spec=FileHandler)
+    handler = Mock()  # stands in for workspace.Workspace
     handler.root = tmp_path
     return handler
 
@@ -356,7 +356,7 @@ print(os.path.join("a", "b"))  # os is used
 
         # Mock DependencyGraph to fail
         with patch(
-            "refactoring_environment.environment.graders.types.symbol_grader.DependencyGraph"
+            "refactoring_environment.graders.types.symbol_grader.DependencyGraph"
         ) as mock_dg:
             mock_instance = mock_dg.return_value
             mock_instance.build_from_files.side_effect = Exception("Mock failure")

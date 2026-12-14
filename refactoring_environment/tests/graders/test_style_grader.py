@@ -12,11 +12,11 @@ from unittest.mock import Mock
 
 import pytest
 
-from refactoring_environment.environment.graders.types.style_grader import StyleGrader
-from refactoring_environment.environment.graders.types.base import GradeResult
-from refactoring_environment.models_internal.grader_spec import GraderSpec
-from refactoring_environment.environment.sandbox.files import FileHandler
-from refactoring_environment.environment.sandbox.runner import ShellExecutor
+from refactoring_environment.graders.types.style_grader import StyleGrader
+from refactoring_environment.graders.types.base import GradeResult
+from refactoring_environment.graders._shell import GraderSpec
+from refactoring_environment.workspace import Workspace as FileHandler
+from refactoring_environment.workspace import Workspace as ShellExecutor
 
 
 # ── Fixtures ──────────────────────────────────────────────────────────────────
@@ -31,7 +31,7 @@ def mock_executor() -> Mock:
 @pytest.fixture
 def mock_file_handler(tmp_path: Path) -> Mock:
     """Mock FileHandler for testing with real file system."""
-    handler = Mock(spec=FileHandler)
+    handler = Mock()  # stands in for workspace.Workspace
     handler.root = tmp_path
 
     def list_python_files(exclude_patterns=None):
@@ -414,8 +414,8 @@ def another_bad_function():
 
         result = style_grader.grade()
 
-        # Should show regression
-        assert result.score == 0.0
+        # Regression scores negative, in proportion to the lost compliance
+        assert -1.0 <= result.score < 0.0
         assert any("Regression" in fb for fb in result.feedbacks)
 
     def test_perfect_score_when_clean(
@@ -491,9 +491,8 @@ def perfect_function(param: int) -> str:
 
         result = style_grader.grade()
 
-        # Should maintain perfect score
-        assert result.score == 1.0
-        assert any("Gold standard" in fb for fb in result.feedbacks)
+        # Nothing to fix and nothing added: 0, not free points
+        assert result.score == 0.0
 
 
 # ── Integration Tests ────────────────────────────────────────────────────────

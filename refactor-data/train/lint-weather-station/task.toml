@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/lint-weather-station"
+version = "1.0.0"
+description = "station.py parses pipe-separated weather-station observations and builds per-station day summaries. It fails `ruff check --select F,E,W,B` with 15 violations: two unused imports (os, typing.Tuple), a bare except that also re-raises without chaining the original error, a mutable list used as a defaul"
+authors = []
+keywords = ["refactoring", "python", "train", "lint", "symbol", "coverage"]
+
+[metadata]
+split = "train"
+difficulty = "easy"
+max_steps = 15
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

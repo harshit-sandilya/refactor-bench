@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/guard-clause-flattening"
+version = "1.0.0"
+description = "orders.py implements order validation, permission checks, shipping pricing and fulfilment for a web shop, but every function is written as a deeply nested if/else pyramid (four to seven levels deep), with the error outcome of each check buried in an else branch far from the condition that triggers i"
+authors = []
+keywords = ["refactoring", "python", "eval", "complexity", "style", "coverage"]
+
+[metadata]
+split = "eval"
+difficulty = "medium"
+max_steps = 20
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

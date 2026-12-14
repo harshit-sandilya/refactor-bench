@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/lint-library-catalog"
+version = "1.0.0"
+description = "catalog.py manages a library's titles, copies and loans. It fails `ruff check --select F,E,W,B` with 19 violations: two imports on one line (one of them, json, unused), a regex with invalid escape sequences in a normal string, a function defined twice (normalise_title — only the second definition is"
+authors = []
+keywords = ["refactoring", "python", "train", "lint", "symbol", "coverage"]
+
+[metadata]
+split = "train"
+difficulty = "easy"
+max_steps = 15
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

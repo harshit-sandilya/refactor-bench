@@ -5,21 +5,24 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "openenv-refactoring-environment"
 version = "0.1.0"
-description = "Refactoring environment for OpenEnv"
+description = "OpenEnv refactoring environment over the Refactor Bench Harbor tasks"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [
   { name = "Harshit Sandilya" }
 ]
 dependencies = [
-    "openenv-core>=0.2.1",
-    "unidiff>=0.7.5",
-    "pyyaml>=6.0",
-    "pytest>=8.0.0",
-    "pytest-json-report>=1.5.0",
-    "pytest-cov>=4.0.0",
-    "ruff>=0.5.0",
-    "radon>=6.0.1",
+    # pinned to the same versions as the task images (refactor-data/build.py):
+    # the in-process grader and the Harbor verifier must measure identically
+    "openenv-core==0.2.3",
+    "pydantic==2.12.5",
+    "pyyaml==6.0.3",
+    "pytest==9.0.2",
+    "pytest-json-report==1.5.0",
+    "pytest-cov==7.1.0",
+    "coverage==7.13.5",
+    "ruff==0.15.8",
+    "radon==6.0.1",
 ]
 
 [project.optional-dependencies]
@@ -30,43 +33,33 @@ dev = [
 
 [project.scripts]
 server = "refactoring_environment.server.app:main"
+refactor-check = "refactoring_environment.check:main"
 
 [tool.setuptools]
 include-package-data = true
 packages = [
     "refactoring_environment",
-    "refactoring_environment.environment",
-    "refactoring_environment.environment.sandbox",
-    "refactoring_environment.environment.graders",
-    "refactoring_environment.environment.graders.types",
-    "refactoring_environment.environment.graders.types.base",
-    "refactoring_environment.environment.graders.analysis",
-    "refactoring_environment.environment.registry",
-    "refactoring_environment.environment.registry.scenario",
-    "refactoring_environment.models_internal",
+    "refactoring_environment.graders",
+    "refactoring_environment.graders.types",
+    "refactoring_environment.graders.types.base",
+    "refactoring_environment.graders.analysis",
+    "refactoring_environment.tasks",
     "refactoring_environment.server",
 ]
 
 [tool.setuptools.package-dir]
-"refactoring_environment"                                      = "."
-"refactoring_environment.environment"                          = "environment"
-"refactoring_environment.environment.sandbox"                  = "environment/sandbox"
-"refactoring_environment.environment.graders"                  = "environment/graders"
-"refactoring_environment.environment.graders.types"            = "environment/graders/types"
-"refactoring_environment.environment.graders.types.base"       = "environment/graders/types/base"
-"refactoring_environment.environment.graders.analysis"         = "environment/graders/analysis"
-"refactoring_environment.environment.registry"                 = "environment/registry"
-"refactoring_environment.environment.registry.scenario"        = "environment/registry/scenario"
-"refactoring_environment.models_internal"                      = "models_internal"
-"refactoring_environment.server"                               = "server"
+"refactoring_environment"                       = "."
+"refactoring_environment.graders"               = "graders"
+"refactoring_environment.graders.types"         = "graders/types"
+"refactoring_environment.graders.types.base"    = "graders/types/base"
+"refactoring_environment.graders.analysis"      = "graders/analysis"
+"refactoring_environment.tasks"                 = "tasks"
+"refactoring_environment.server"                = "server"
 
 [tool.setuptools.package-data]
-"refactoring_environment" = [
-    "tasks/**/*.yaml",
-    "tasks/**/*.py",
-    "openenv.yaml",
-]
+"refactoring_environment" = ["openenv.yaml"]
 
 [tool.pytest.ini_options]
+markers = ["slow: grades every task (noop + oracle); deselect with -m \"not slow\""]
 testpaths = ["tests"]
 pythonpath = ["."]

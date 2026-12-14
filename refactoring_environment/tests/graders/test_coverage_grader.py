@@ -12,17 +12,17 @@ from unittest.mock import Mock, patch
 
 import pytest
 
-from refactoring_environment.environment.graders.types.coverage_grader import (
+from refactoring_environment.graders.types.coverage_grader import (
     CoverageGrader,
     _empty_metrics,
     _parse_counts,
     _parse_coverage,
 )
-from refactoring_environment.environment.graders.types.base import GradeResult
-from refactoring_environment.models_internal.grader_spec import GraderSpec
-from refactoring_environment.environment.sandbox.files import FileHandler
-from refactoring_environment.environment.sandbox.runner import ShellExecutor
-from refactoring_environment.models_internal.actions import RunShellParams
+from refactoring_environment.graders.types.base import GradeResult
+from refactoring_environment.graders._shell import GraderSpec
+from refactoring_environment.workspace import Workspace as FileHandler
+from refactoring_environment.workspace import Workspace as ShellExecutor
+from refactoring_environment.graders._shell import RunShellParams
 
 
 # ── Fixtures ──────────────────────────────────────────────────────────────────
@@ -37,7 +37,7 @@ def mock_executor() -> Mock:
 @pytest.fixture
 def mock_file_handler(tmp_path: Path) -> Mock:
     """Mock FileHandler for testing."""
-    handler = Mock(spec=FileHandler)
+    handler = Mock()  # stands in for workspace.Workspace
     handler.root = tmp_path
     return handler
 

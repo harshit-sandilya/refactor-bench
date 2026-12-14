@@ -1,0 +1,46 @@
+slug: deadcode-parking-garage
+name: "Parking Garage Dead-Code Removal"
+description: >
+  A parking-garage service (fees.py computes stay fees, garage.py allocates
+  spots and issues tickets) is littered with dead code. fees.py imports
+  calendar and datetime.timedelta without using them, defines a currency
+  variable nobody reads, assigns an unused local in fee_for, has a return
+  after a raise, and keeps an ended weekend-discount promotion that nothing
+  calls; that function is the only caller of a private _is_weekend helper,
+  so the helper is dead too once the promotion goes. garage.py imports
+  json without using it, creates a module logger that is never used (the
+  logging import exists only for it), keeps a discontinued ValetQueue
+  class and an attendant report function nobody calls, has a statement
+  after a break, assigns an unused local in leave and does an unused
+  function-level import in lose_ticket. Remove all of it. "Done" means: no
+  unused imports or variables, no unreachable statements, no unreferenced
+  top-level functions/classes, a clean ruff run, and the public API
+  exercised by the read-only test suite behaving exactly as before.
+
+language: python
+max_steps: 15
+split: train
+difficulty: easy
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+graders:
+  symbol:
+    weight: 0.55
+  lint:
+    weight: 0.30
+  coverage:
+    weight: 0.15
+
+eff_config:
+  decay_rate: 0.5
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["fees.py", "garage.py"]
+    message: "fees.py and garage.py must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

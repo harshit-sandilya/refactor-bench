@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/dup-csv-schema-validator"
+version = "1.0.0"
+description = "schema_check.py exposes four functions (validate_rows, clean_rows, error_counts, render_summary) that each carry their own copy-pasted block for checking one CSV cell against its column spec: locating the column via header.index(), stripping the raw text, the required/empty rule, type coercion for i"
+authors = []
+keywords = ["refactoring", "python", "train", "complexity", "lint", "coverage"]
+
+[metadata]
+split = "train"
+difficulty = "medium"
+max_steps = 20
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

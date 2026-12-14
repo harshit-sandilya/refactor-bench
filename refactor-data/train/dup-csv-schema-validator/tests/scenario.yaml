@@ -1,0 +1,48 @@
+slug: dup-csv-schema-validator
+name: "Duplicate Cell Checks in CSV Schema Validator"
+description: >
+  schema_check.py exposes four functions (validate_rows, clean_rows,
+  error_counts, render_summary) that each carry their own copy-pasted block
+  for checking one CSV cell against its column spec: locating the column via
+  header.index(), stripping the raw text, the required/empty rule, type
+  coercion for int/float/bool/date/str, and the min/max/choices bounds. Every
+  copy pushes its function to cyclomatic complexity 20+, and the loops use
+  quadratic patterns: header.index() and `x not in list` searches inside
+  nested row × column loops, a list.index()-keyed sort, and string
+  concatenation in a loop. The copies also carry lint problems (an unused
+  import, `!= None` comparisons, bare `except:`, an unused local, an unused
+  loop variable and an over-long line). Extract the cell check (column
+  lookup, coercion, bound checks) into small shared helpers, build a
+  column-position dict once, have all four public functions reuse the
+  helpers, build text with join(), and fix the lint issues. Done means: every
+  function has cyclomatic complexity ≤ 10, no quadratic loop patterns remain,
+  ruff (F,E,W,B) reports nothing, and the output of all four public
+  functions is unchanged so the read-only tests stay green.
+
+language: python
+max_steps: 20
+split: train
+difficulty: medium
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+graders:
+  complexity:
+    weight: 0.60
+  lint:
+    weight: 0.25
+  coverage:
+    weight: 0.15
+
+eff_config:
+  decay_rate: 0.5
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["schema_check.py"]
+    message: "schema_check.py must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

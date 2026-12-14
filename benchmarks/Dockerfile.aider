@@ -1,0 +1,8 @@
+# Slim, Python-only image for the Aider polyglot benchmark (Python subset).
+# The upstream image installs Go/Rust/Java/C++/Node toolchains we don't need.
+FROM python:3.11-slim
+RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
+COPY vendor/aider /aider
+WORKDIR /aider
+RUN pip install --no-cache-dir -e . -r requirements/requirements-dev.txt pytest
+ENV AIDER_DOCKER=1 AIDER_BENCHMARK_DIR=/benchmarks

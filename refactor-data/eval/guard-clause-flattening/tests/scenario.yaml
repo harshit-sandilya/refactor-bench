@@ -1,0 +1,47 @@
+slug: guard-clause-flattening
+name: "Order Processing Guard-Clause Flattening"
+description: >
+  orders.py implements order validation, permission checks, shipping
+  pricing and fulfilment for a web shop, but every function is written as a
+  deeply nested if/else pyramid (four to seven levels deep), with the error
+  outcome of each check buried in an else branch far from the condition
+  that triggers it. Two functions exceed a cyclomatic complexity of 10, the
+  deepest lines run past 80 characters, and process_order finds each
+  product by scanning the whole catalog inside the per-item loop and keeps
+  a running total with += (quadratic patterns). Flatten the control flow
+  using guard clauses / early returns, extract small helper functions
+  where a function still has too many decision points, look products up
+  via a dict built once, and compute the subtotal without in-loop accumulation.
+  shipping_cost also lacks a docstring and type annotations; every public
+  function (including any new helpers) should have a Google-style docstring
+  and full annotations. Done means: no function above complexity 10, no
+  quadratic patterns, no lines over 80 characters, and identical results, error messages and
+  inventory side effects as pinned by the read-only test suite.
+
+language: python
+max_steps: 20
+split: test        # train | test (held-out for eval)
+difficulty: medium
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+graders:
+  complexity:
+    weight: 0.50
+  style:
+    weight: 0.33
+  coverage:
+    weight: 0.17
+
+eff_config:
+  decay_rate: 0.4 # eff = max(0, 1 - (steps/max_steps) * 0.4)
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["orders.py"]
+    message: "orders.py must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

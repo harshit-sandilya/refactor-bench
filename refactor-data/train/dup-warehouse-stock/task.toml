@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/dup-warehouse-stock"
+version = "1.0.0"
+description = "levels.py (on_hand, reorder_list) and reports.py (movement_report, daily_net) each carry a full copy of the same movement-journal rules: skip voided movements, de-duplicate movement ids through a `seen` list, match the warehouse case-insensitively, parse the quantity, and turn the movement kind (rec"
+authors = []
+keywords = ["refactoring", "python", "train", "complexity", "lint", "coverage"]
+
+[metadata]
+split = "train"
+difficulty = "medium"
+max_steps = 25
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

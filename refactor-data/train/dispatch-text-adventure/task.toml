@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/dispatch-text-adventure"
+version = "1.0.0"
+description = "adventure.py interprets player input in handle_command, a single ~95-line if/elif chain over every verb and its aliases (look/l, go and the n/s/e/w/u/d shortcuts, take/get, drop, inventory/i, open, unlock, light, score, help/?, quit/q) with a cyclomatic complexity of 42. The look branch walks each c"
+authors = []
+keywords = ["refactoring", "python", "train", "complexity", "style", "coverage"]
+
+[metadata]
+split = "train"
+difficulty = "medium"
+max_steps = 20
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

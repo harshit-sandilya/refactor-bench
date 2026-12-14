@@ -1,0 +1,55 @@
+slug: snake-case-rename
+name: "Package-Wide snake_case / CapWords Rename"
+description: >
+  The `shipping` package (parcels.py, rates.py, labels.py) was written in a
+  Java-ish style: helper functions and methods use camelCase names (for
+  example parseWeight, billableWeight, multiplierFor, renderText), classes
+  use lower-camel names (parcelSpec, zoneTable, labelLine), module-level
+  constants are camelCase (baseFee, maxWeightKg, carrierName ...), and
+  several locals are camelCase too. Rename everything to Google/PEP 8 style:
+  functions, methods and variables in lower_snake_case, classes in CapWords,
+  module constants in UPPER_SNAKE_CASE. The modules call each other's
+  helpers and classes (labels uses rates and parcels, rates uses parcels), so
+  every call site, attribute access and type annotation across the package
+  must be updated consistently. Also fix the lint problems in the package
+  (unused imports, `== None` / `!= None` comparisons, an unused local
+  variable). Keep the already snake_case public entry points
+  (parse_parcel_line, quote_shipment, build_label, manifest_summary) and the
+  `parcel_id` / `weight` / `dims` attributes unchanged; the read-only tests
+  call them and must stay green. Done means: no camelCase function, method,
+  class or module-constant names remain, ruff (F,E,W,B) is clean, docstrings
+  and type annotations are kept, and all tests pass.
+
+language: python
+max_steps: 25
+split: test
+difficulty: medium
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+# coverage is a guardrail (≈1.0 for the untouched baseline as well), so its
+# weight is kept low to keep the noop floor down.
+graders:
+  style:
+    weight: 0.65
+  lint:
+    weight: 0.20
+  coverage:
+    weight: 0.15
+
+eff_config:
+  decay_rate: 0.5
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths:
+      - "shipping/__init__.py"
+      - "shipping/parcels.py"
+      - "shipping/rates.py"
+      - "shipping/labels.py"
+    message: "The shipping package modules must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

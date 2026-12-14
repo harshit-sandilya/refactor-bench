@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/style-enforcement"
+version = "1.0.0"
+description = "A Python data processing module contains multiple violations of the Google Python Style Guide across all dimensions: naming conventions, docstring coverage, import organization, type hint annotations, cyclomatic complexity, and formatting rules. The agent must bring the codebase to near-perfect styl"
+authors = []
+keywords = ["refactoring", "python", "eval", "style", "lint", "coverage", "symbol"]
+
+[metadata]
+split = "eval"
+difficulty = "medium"
+max_steps = 25
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

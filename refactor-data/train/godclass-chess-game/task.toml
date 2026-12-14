@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/godclass-chess-game"
+version = "1.0.0"
+description = "chess_game.py contains ChessGame, one class that owns the board (list-of-lists grid, FEN export, material count), move validation for every piece type, move parsing and algebraic notation (including promotion), and the move history (undo, PGN movetext, captured pieces). _is_legal() handles all six p"
+authors = []
+keywords = ["refactoring", "python", "train", "complexity", "symbol", "coverage"]
+
+[metadata]
+split = "train"
+difficulty = "hard"
+max_steps = 30
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

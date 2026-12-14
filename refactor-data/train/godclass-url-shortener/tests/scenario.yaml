@@ -1,0 +1,53 @@
+slug: godclass-url-shortener
+name: "God Class Split in URL Shortener Service"
+description: >
+  shortener.py contains ShortenerService, a single class that does four jobs
+  at once: URL/alias validation (scheme, host, length, blocked domains,
+  reserved aliases), base62 short-code generation, link storage with JSON
+  export/import including a v1 → v2 format migration, and click analytics
+  (source attribution, per-day counts, top source, top links, text report).
+  Links live in a list of dicts, so every lookup is a linear scan; shorten()
+  alone has cyclomatic complexity 22, code generation nests a while loop and
+  rebuilds a list of codes on every attempt, stats() does `in list` and
+  list.index() lookups inside loops, top_links() is a hand-written insertion
+  sort with insert() in nested loops, import_json() nests loops and report()
+  concatenates strings in a loop. The module also has dead code: unused
+  imports, an unreferenced legacy checksum helper, an unused local and an
+  unreachable statement after a return. Split the responsibilities into
+  focused collaborators (new modules are allowed: e.g. a URL policy, a code
+  generator, a dict-backed link store with (de)serialisation, and click
+  analytics), keep ShortenerService in shortener.py as a thin facade with
+  the same constructor, methods, return values and exceptions, use
+  dict/Counter/sorted-based algorithms instead of quadratic ones, and remove
+  the dead code. Done means: no function above cyclomatic complexity 10, no
+  quadratic loop patterns, no dead code, and the read-only tests still pass.
+
+language: python
+max_steps: 30
+split: train
+difficulty: hard
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+# coverage is a guardrail (≈1.0 for the untouched baseline as well), so its
+# weight is kept low to keep the noop floor down.
+graders:
+  complexity:
+    weight: 0.60
+  symbol:
+    weight: 0.25
+  coverage:
+    weight: 0.15
+
+eff_config:
+  decay_rate: 0.4
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["shortener.py"]
+    message: "shortener.py must keep the ShortenerService facade."
+
+test_paths:
+  - "tests/"

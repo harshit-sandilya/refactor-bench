@@ -1,0 +1,53 @@
+slug: god-class-split
+name: "God Class Split into Collaborators"
+description: >
+  expense_ledger.py contains ExpenseLedger, a ~200-line god class that mixes
+  four responsibilities: CSV parsing (import_csv), audit rules (validate),
+  JSON persistence with format migration (save/load) and reporting
+  (monthly_totals, category_report, top_expenses). Its methods are long and
+  branchy (several above cyclomatic complexity 10) and use quadratic
+  patterns: nested loops for duplicate detection, linear `in list` searches
+  inside loops, sorting inside loops and string concatenation inside loops.
+  The module also carries dead code (unused imports, an unreferenced legacy
+  helper, unreachable code after a return) and most methods lack docstrings
+  and type annotations. Split the responsibilities into focused collaborator
+  classes/functions (new modules are allowed), keep ExpenseLedger in
+  expense_ledger.py as a thin facade with the same public methods, signatures
+  and attributes (entries, errors, allowed_categories, limits), use
+  dict/set/Counter-based algorithms instead of quadratic ones, remove the dead
+  code, and give every public function/method a docstring and full type
+  annotations (Google style, lines ≤ 80 chars). Done means: no function above
+  cyclomatic complexity 10, no quadratic loop patterns, no dead code, a clean
+  style report, and the read-only tests still pass unchanged.
+
+language: python
+max_steps: 30
+split: test
+difficulty: hard
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+# coverage is a guardrail (≈1.0 for the untouched baseline as well), so its
+# weight is kept low to keep the noop floor down.
+graders:
+  complexity:
+    weight: 0.50
+  style:
+    weight: 0.20
+  symbol:
+    weight: 0.15
+  coverage:
+    weight: 0.15
+
+eff_config:
+  decay_rate: 0.4
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["expense_ledger.py"]
+    message: "expense_ledger.py must keep the ExpenseLedger facade."
+
+test_paths:
+  - "tests/"

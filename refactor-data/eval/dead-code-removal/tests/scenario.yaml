@@ -1,0 +1,42 @@
+slug: dead-code-removal
+name: "Billing Package Dead-Code Removal"
+description: >
+  A small billing service (pricing.py and invoices.py) has accumulated dead
+  code over several releases. Both modules contain imports that are never
+  used, local variables that are assigned but never read, statements that
+  can never execute because they follow a return, raise or continue, and
+  several top-level helper functions and classes left over from retired
+  features that nothing in the codebase (or the test suite) calls anymore.
+  Remove all of it, including any imports that only the removed code
+  needed. "Done" means: no unused imports or variables, no unreachable
+  statements, no unreferenced top-level functions/classes, a clean ruff
+  run, and the public API exercised by the read-only test suite behaving
+  exactly as before.
+
+language: python
+max_steps: 15
+split: test        # train | test (held-out for eval)
+difficulty: easy
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+graders:
+  symbol:
+    weight: 0.55
+  lint:
+    weight: 0.27
+  coverage:
+    weight: 0.18
+
+eff_config:
+  decay_rate: 0.5 # eff = max(0, 1 - (steps/max_steps) * 0.5)
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["pricing.py", "invoices.py"]
+    message: "pricing.py and invoices.py must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

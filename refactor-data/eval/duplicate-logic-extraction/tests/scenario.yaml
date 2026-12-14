@@ -1,0 +1,49 @@
+slug: duplicate-logic-extraction
+name: "Duplicate Logic Extraction in Report Exporters"
+description: >
+  report_export.py contains four exporters (export_orders_csv,
+  export_orders_markdown, customer_totals, product_totals) that each carry a
+  copy-pasted block for validating an order (required fields, cancelled/void
+  status, quantity/price parsing, region filter, discount clamping) and
+  computing its amount. Each copy has high cyclomatic complexity, and the
+  aggregation/rendering loops use quadratic patterns: string concatenation
+  inside loops, linear `x not in list` searches, and a nested index-scan loop
+  to update parallel lists. The copies also carry lint problems (unused
+  imports, `== None` comparisons, bare `except:`, an unused local and an
+  unused loop variable). Extract the shared validation, amount calculation,
+  money formatting and grouping into small helpers, have all four exporters
+  reuse them, build output with join() and dict-based grouping, and fix the
+  lint issues. Done means: every function has low cyclomatic complexity, no
+  quadratic loop patterns remain, ruff (F,E,W,B) reports nothing, and the
+  output of all four public functions is byte-for-byte unchanged so the
+  read-only test suite stays green.
+
+language: python
+max_steps: 20
+split: test
+difficulty: medium
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+# coverage is a guardrail (≈1.0 for any behaviour-preserving state, incl. the
+# untouched baseline), so its weight is kept low to keep the noop floor down.
+graders:
+  complexity:
+    weight: 0.60
+  lint:
+    weight: 0.25
+  coverage:
+    weight: 0.15
+
+eff_config:
+  decay_rate: 0.5
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["report_export.py"]
+    message: "report_export.py must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

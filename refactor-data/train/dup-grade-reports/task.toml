@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/dup-grade-reports"
+version = "1.0.0"
+description = "gradebook.py has four report functions (class_report, honour_roll, at_risk, subject_averages) that each repeat the same copy-pasted block: skip marks without a student/subject or with a withdrawn/excused status, normalise and match the term and class, parse score and weight, range-check them, and ac"
+authors = []
+keywords = ["refactoring", "python", "train", "complexity", "lint", "coverage"]
+
+[metadata]
+split = "train"
+difficulty = "medium"
+max_steps = 20
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

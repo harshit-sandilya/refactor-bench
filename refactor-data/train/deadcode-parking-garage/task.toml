@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/deadcode-parking-garage"
+version = "1.0.0"
+description = "A parking-garage service (fees.py computes stay fees, garage.py allocates spots and issues tickets) is littered with dead code. fees.py imports calendar and datetime.timedelta without using them, defines a currency variable nobody reads, assigns an unused local in fee_for, has a return after a raise"
+authors = []
+keywords = ["refactoring", "python", "train", "symbol", "lint", "coverage"]
+
+[metadata]
+split = "train"
+difficulty = "easy"
+max_steps = 15
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

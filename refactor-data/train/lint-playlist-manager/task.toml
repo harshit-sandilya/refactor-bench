@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/lint-playlist-manager"
+version = "1.0.0"
+description = "A playlist manager is split over tracks.py (track records, duration parsing, genre aliases) and playlist.py (the Playlist class and JSON round-tripping). Together they fail `ruff check --select F,E,W,B` with 23 violations. tracks.py: an unused import (sys), a dict literal that repeats the 'hiphop' k"
+authors = []
+keywords = ["refactoring", "python", "train", "lint", "symbol", "coverage"]
+
+[metadata]
+split = "train"
+difficulty = "medium"
+max_steps = 20
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

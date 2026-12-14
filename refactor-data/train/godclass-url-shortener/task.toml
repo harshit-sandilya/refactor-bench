@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/godclass-url-shortener"
+version = "1.0.0"
+description = "shortener.py contains ShortenerService, a single class that does four jobs at once: URL/alias validation (scheme, host, length, blocked domains, reserved aliases), base62 short-code generation, link storage with JSON export/import including a v1 → v2 format migration, and click analytics (source att"
+authors = []
+keywords = ["refactoring", "python", "train", "complexity", "symbol", "coverage"]
+
+[metadata]
+split = "train"
+difficulty = "hard"
+max_steps = 30
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

@@ -1,0 +1,53 @@
+slug: godclass-chess-game
+name: "God Class Split in Chess Game"
+description: >
+  chess_game.py contains ChessGame, one class that owns the board
+  (list-of-lists grid, FEN export, material count), move validation for
+  every piece type, move parsing and algebraic notation (including
+  promotion), and the move history (undo, PGN movetext, captured pieces).
+  _is_legal() handles all six piece types in one if-chain with cyclomatic
+  complexity 30, and move() (complexity 25) parses, validates, promotes,
+  builds notation, mutates the board and records history inline. Board
+  scans in legal_moves(), fen() and material() are nested row × column
+  loops, pgn() and fen() concatenate strings in loops, and captured() sorts
+  inside its loop. The module also has dead code: three unused imports, an
+  unreferenced helper, an unused local in move() and an unreachable
+  statement after a return in undo(). Split the responsibilities into
+  focused collaborators (new modules are allowed: e.g. a board, per-piece
+  movement rules in a dispatch table, notation/parsing helpers, and a move
+  history), keep ChessGame in chess_game.py as a thin facade with the same
+  methods, `turn` attribute, return values and exceptions, iterate squares
+  without nested loops, sort once outside loops, build text with join(), and
+  remove the dead code. Done means: no function above cyclomatic complexity
+  10, no quadratic loop patterns, no dead code, and the read-only tests
+  still pass.
+
+language: python
+max_steps: 30
+split: train
+difficulty: hard
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+# coverage is a guardrail (≈1.0 for the untouched baseline as well), so its
+# weight is kept low to keep the noop floor down.
+graders:
+  complexity:
+    weight: 0.60
+  symbol:
+    weight: 0.25
+  coverage:
+    weight: 0.15
+
+eff_config:
+  decay_rate: 0.4
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["chess_game.py"]
+    message: "chess_game.py must keep the ChessGame facade."
+
+test_paths:
+  - "tests/"

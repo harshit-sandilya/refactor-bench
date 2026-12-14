@@ -1,0 +1,44 @@
+slug: lint-weather-station
+name: "Weather Station Lint Cleanup"
+description: >
+  station.py parses pipe-separated weather-station observations and builds
+  per-station day summaries. It fails `ruff check --select F,E,W,B` with 15
+  violations: two unused imports (os, typing.Tuple), a bare except that also
+  re-raises without chaining the original error, a mutable list used as a
+  default argument, an unused loop index, a comparison to None with !=, a
+  comparison to True with ==, a lambda assigned to a module-level name, an
+  unused local variable, an if-statement and its body on one line, an
+  f-string with no placeholders, two overlong lines and a line with trailing
+  whitespace. It also carries a retired private helper (_legacy_kelvin) that
+  nothing calls. Fix every violation and delete the dead helper without
+  changing observable behaviour: return values, error messages and report
+  formatting are pinned by the read-only tests. Done means ruff reports zero
+  violations and all tests pass.
+
+language: python
+max_steps: 15
+split: train        # train | test (held-out for eval)
+difficulty: easy
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+graders:
+  lint:
+    weight: 0.60
+  symbol:
+    weight: 0.25
+  coverage:
+    weight: 0.15
+
+eff_config:
+  decay_rate: 0.5 # eff = max(0, 1 - (steps/max_steps) * 0.5)
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["station.py"]
+    message: "station.py must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/guard-loan-eligibility"
+version = "1.0.0"
+description = "eligibility.py decides consumer-loan applications (assess), sizes the maximum offer (max_loan) and screens batches against a watch-list (screen_batch). assess is an arrow-shaped pyramid of eleven nested if statements, so every decline reason sits in an else branch dozens of lines below its condition"
+authors = []
+keywords = ["refactoring", "python", "train", "complexity", "style", "coverage"]
+
+[metadata]
+split = "train"
+difficulty = "medium"
+max_steps = 20
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

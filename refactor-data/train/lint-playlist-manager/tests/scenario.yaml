@@ -1,0 +1,48 @@
+slug: lint-playlist-manager
+name: "Playlist Manager Lint Cleanup (two modules)"
+description: >
+  A playlist manager is split over tracks.py (track records, duration
+  parsing, genre aliases) and playlist.py (the Playlist class and JSON
+  round-tripping). Together they fail `ruff check --select F,E,W,B` with 23
+  violations. tracks.py: an unused import (sys), a dict literal that repeats
+  the "hiphop" key, a bare except that re-raises without chaining, an
+  f-string with no placeholders, a comparison to None with ==, a type
+  comparison with ==, and an overlong line. playlist.py: a star import from
+  tracks (so every name it uses is flagged as possibly undefined), a mutable
+  list default argument, two statements joined by a semicolon, trailing
+  whitespace, an unused loop index, a lambda assigned to a name, an unused
+  exception variable plus a re-raise without chaining, an f-string with no
+  placeholders, and two overlong lines. tracks.py also has a statement after
+  a return that can never run and a private helper (_legacy_bpm_bucket) that
+  nothing calls. Fix every violation in both files and remove the dead code
+  without changing behaviour (durations, genre resolution, ordering, JSON
+  output and error messages are pinned by the read-only tests). Done means
+  ruff reports zero violations and all tests pass.
+
+language: python
+max_steps: 20
+split: train        # train | test (held-out for eval)
+difficulty: medium
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+graders:
+  lint:
+    weight: 0.60
+  symbol:
+    weight: 0.25
+  coverage:
+    weight: 0.15
+
+eff_config:
+  decay_rate: 0.5 # eff = max(0, 1 - (steps/max_steps) * 0.5)
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["tracks.py", "playlist.py"]
+    message: "tracks.py and playlist.py must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

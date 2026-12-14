@@ -1,3 +1,5 @@
+# Build from the repository root (the tasks live in refactor-data/, next to the env):
+#   docker build -f refactoring_environment/Dockerfile -t refactor-bench-env .
 ARG BASE_IMAGE=ghcr.io/meta-pytorch/openenv-base:latest
 FROM ${BASE_IMAGE} AS builder
 
@@ -11,8 +13,7 @@ RUN apt-get update && \
 ARG BUILD_MODE=in-repo
 ARG ENV_NAME=refactoring_environment
 
-# Copy environment code (always at root of build context)
-COPY . /app/env
+COPY refactoring_environment /app/env
 
 WORKDIR /app/env
 
@@ -43,19 +44,26 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # ── Final runtime stage ────────────────────────────────────────────────────────
 FROM ${BASE_IMAGE}
 
+# Every episode runs in a git sandbox, so the runtime image needs git too.
+RUN apt-get update && apt-get install -y --no-install-recommends git && \
+    rm -rf /var/lib/apt/lists/*
+
 # app.py lives at the repo root, which was copied to /app/env
 WORKDIR /app/env
 
 # Copy the virtual environment built by the builder stage
 COPY --from=builder /app/env/.venv /app/env/.venv
 
-# Copy the full environment/application code
+# Copy the full environment/application code, and the tasks it serves
+# (the package is installed into site-packages, so point the registry at them).
 COPY --from=builder /app/env /app/env
+COPY refactor-data /app/refactor-data
+ENV REFACTOR_TASK_ROOTS="/app/refactor-data/train:/app/refactor-data/eval"
 
 # Activate the venv
 ENV PATH="/app/env/.venv/bin:$PATH"
 
-# Make all packages importable (environment/, models/, tasks/, etc.)
+# Make all packages importable (environment/, models/, etc.)
 ENV PYTHONPATH="/app/env:$PYTHONPATH"
 
 # Health check

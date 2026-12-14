@@ -1,0 +1,49 @@
+slug: dup-warehouse-stock
+name: "Duplicate Movement Rules in Warehouse Stock Modules"
+description: >
+  levels.py (on_hand, reorder_list) and reports.py (movement_report,
+  daily_net) each carry a full copy of the same movement-journal rules:
+  skip voided movements, de-duplicate movement ids through a `seen` list,
+  match the warehouse case-insensitively, parse the quantity, and turn the
+  movement kind (receipt, transfer_in, issue, transfer_out, adjust) into a
+  signed stock delta. Four copies push every function to cyclomatic
+  complexity 16–20, and the loops are quadratic: `id in seen` list searches,
+  list.index() lookups into parallel lists, sorting inside a loop and string
+  concatenation in a loop. The modules also carry lint problems (unused
+  imports, `== True`/`== None`, bare `except:`, a mutable default argument,
+  an f-string without placeholders, an unused local, an unused loop variable
+  and an over-long line). Move the shared movement rules into one helper
+  module (for example a generator yielding the applied movements with their
+  delta), have all four public functions use it with dict/set based
+  bookkeeping, sort once outside loops, build text with join(), and fix the
+  lint issues. Done means: no function above cyclomatic complexity 10, no
+  quadratic loop patterns, ruff (F,E,W,B) clean, and identical results from
+  all four public functions so the read-only tests stay green.
+
+language: python
+max_steps: 25
+split: train
+difficulty: medium
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+graders:
+  complexity:
+    weight: 0.60
+  lint:
+    weight: 0.25
+  coverage:
+    weight: 0.15
+
+eff_config:
+  decay_rate: 0.5
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["levels.py", "reports.py"]
+    message: "levels.py and reports.py must keep their public functions."
+
+test_paths:
+  - "tests/"

@@ -1,0 +1,47 @@
+slug: extract-payroll-function
+name: "Payroll Calculation Function Extraction"
+description: >
+  payroll.py computes payslips in a single 120-line function,
+  compute_payslip, with a cyclomatic complexity of 31. It validates its
+  inputs, books every timesheet entry (work, holiday, sick) by scanning all
+  entries inside a loop over the weekdays, splits hours into regular and
+  overtime (daily limit, weekend premium, 40-hour weekly cap), computes
+  salaried pay with unpaid leave, pension/union/allowance deductions,
+  progressive income tax over annualised bands, capped social and medicare
+  contributions and a garnishment, all inline. The function has no type
+  annotations and some lines exceed 80 characters. Extract each step into
+  small, well-named helper functions (a dataclass or similar for the hour
+  totals is welcome) so that no function exceeds cyclomatic complexity 10
+  and no function contains nested loops, keep compute_payslip's signature,
+  results (to the cent), error types and messages identical, annotate
+  compute_payslip and any new public function with type hints and a
+  Google-style docstring, and keep lines <= 80 characters. Do not change the
+  arithmetic or the order of floating-point operations.
+
+language: python
+max_steps: 20
+split: train
+difficulty: medium
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+graders:
+  complexity:
+    weight: 0.65
+  style:
+    weight: 0.20
+  coverage:
+    weight: 0.15
+
+eff_config:
+  decay_rate: 0.4
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["payroll.py"]
+    message: "payroll.py must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

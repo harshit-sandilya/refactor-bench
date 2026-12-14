@@ -1,0 +1,47 @@
+slug: dispatch-text-adventure
+name: "Text Adventure Command Dispatch Table"
+description: >
+  adventure.py interprets player input in handle_command, a single
+  ~95-line if/elif chain over every verb and its aliases (look/l, go and the
+  n/s/e/w/u/d shortcuts, take/get, drop, inventory/i, open, unlock, light,
+  score, help/?, quit/q) with a cyclomatic complexity of 42. The look branch
+  walks each container's contents inside a loop over the containers and
+  builds its text with += string concatenation. handle_command and
+  build_world also lack type annotations. Replace the chain with a
+  module-level dict dispatch table mapping each verb and alias to a small
+  handler function (all handlers sharing one signature), keep the input
+  normalisation, game-over check and direction shortcuts in
+  handle_command, build the look text from parts joined once instead of
+  nested loops with string concatenation, and annotate every public
+  function. Done means: no function above cyclomatic complexity 10, no
+  nested loops or in-loop string concatenation, identical response strings
+  and Game state changes as pinned by the read-only tests, and a clean style
+  report (Google-style docstrings, lines <= 80 chars).
+
+language: python
+max_steps: 20
+split: train
+difficulty: medium
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+graders:
+  complexity:
+    weight: 0.65
+  style:
+    weight: 0.20
+  coverage:
+    weight: 0.15
+
+eff_config:
+  decay_rate: 0.4
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["adventure.py"]
+    message: "adventure.py must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

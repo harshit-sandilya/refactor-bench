@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/lint-cleanup-v2"
+version = "1.0.0"
+description = "telemetry.py ingests JSON sensor readings and summarises them. It fails a ruff check (rule families F, E, W and B) with a mix of bug-prone patterns: a regex written as a normal string with an invalid escape sequence, a function that is defined twice, exceptions re-raised inside except blocks without"
+authors = []
+keywords = ["refactoring", "python", "eval", "lint", "symbol", "coverage"]
+
+[metadata]
+split = "eval"
+difficulty = "easy"
+max_steps = 15
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

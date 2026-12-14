@@ -1,0 +1,45 @@
+slug: types-event-scheduler
+name: "Event Scheduler Type Annotation Pass"
+description: >
+  A calendar scheduling package (events.py models events and merges busy
+  intervals, scheduler.py holds per-person calendars and finds free
+  meeting slots) was written without type hints: none of the public
+  functions or methods in either module annotate their parameters or
+  return types. On top of that, events.py has no module docstring and
+  imports math without using it, merge_busy's docstring runs its summary
+  straight into a second line, free_slots has a docstring summary (and so
+  a source line) longer than 80 characters, agenda has no docstring, and
+  scheduler.py compares to None with == and uses an f-string with no
+  placeholders. Add precise annotations to every public function and
+  method (datetime.date / datetime.datetime, Event, Calendar, list/tuple
+  element types, Optional returns where None is possible), fix the
+  docstring and lint issues, keep lines within 80 characters, and leave
+  behaviour unchanged so the read-only test suite still passes.
+
+language: python
+max_steps: 20
+split: train
+difficulty: medium
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+graders:
+  style:
+    weight: 0.65
+  lint:
+    weight: 0.20
+  coverage:
+    weight: 0.15
+
+eff_config:
+  decay_rate: 0.4
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["events.py", "scheduler.py"]
+    message: "events.py and scheduler.py must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

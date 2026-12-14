@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/style-unit-converter"
+version = "1.0.0"
+description = "A unit-conversion library split over units.py (unit tables) and converter.py (conversion functions) breaks the Google Python Style Guide. units.py: no module docstring, constants that are not UPPER_CASE (Kelvin_Offset, rankine_ratio) and CamelCase module dicts (LengthFactors, MassFactors), an except"
+authors = []
+keywords = ["refactoring", "python", "train", "style", "lint", "coverage", "symbol"]
+
+[metadata]
+split = "train"
+difficulty = "medium"
+max_steps = 25
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

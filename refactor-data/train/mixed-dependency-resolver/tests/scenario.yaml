@@ -1,0 +1,47 @@
+slug: mixed-dependency-resolver
+name: "Dependency Resolver Package Cleanup"
+description: >
+  The depsolve package (depsolve/pins.py parses and matches version pins,
+  depsolve/graph.py orders the requirement graph and picks versions)
+  needs a combined cleanup. It has 12 ruff findings (F,E,W,B): unused
+  imports (os, sys, collections.deque), a bare except that re-raises
+  without `from`, comparisons to None and True with ==, a mutable list
+  default argument in best_match, unused locals (total, seen) and an
+  ambiguous variable name `l`. It also carries dead code: an unreferenced
+  _caret_range helper and describe function, and unreachable statements
+  after return. No function, class or package __init__ has a docstring and
+  no function except pin_to_string has type annotations. Fix every lint
+  finding, delete the dead code, and add Google-style docstrings and full
+  type annotations to all public modules, classes and functions (lines
+  <= 80 chars, no relative imports), keeping every public function's
+  results and exception types/messages as pinned by the read-only tests.
+
+language: python
+max_steps: 20
+split: train
+difficulty: medium
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+graders:
+  lint:
+    weight: 0.35
+  symbol:
+    weight: 0.25
+  style:
+    weight: 0.25
+  coverage:
+    weight: 0.15
+
+eff_config:
+  decay_rate: 0.5
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["depsolve/__init__.py", "depsolve/pins.py", "depsolve/graph.py"]
+    message: "The depsolve package modules must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

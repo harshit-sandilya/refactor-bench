@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/types-markdown-table"
+version = "1.0.0"
+description = "cells.py and table.py render lists of row mappings as GitHub-flavoured markdown tables (cell escaping, truncation, number and flag formatting, column alignment and padding). Docstrings are in place, but not a single public function or method carries type hints: all twelve public functions and method"
+authors = []
+keywords = ["refactoring", "python", "train", "style", "coverage"]
+
+[metadata]
+split = "train"
+difficulty = "easy"
+max_steps = 15
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

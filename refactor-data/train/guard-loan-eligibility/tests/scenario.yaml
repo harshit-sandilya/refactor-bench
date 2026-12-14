@@ -1,0 +1,48 @@
+slug: guard-loan-eligibility
+name: "Loan Eligibility Guard-Clause Flattening"
+description: >
+  eligibility.py decides consumer-loan applications (assess), sizes the
+  maximum offer (max_loan) and screens batches against a watch-list
+  (screen_batch). assess is an arrow-shaped pyramid of eleven nested if
+  statements, so every decline reason sits in an else branch dozens of
+  lines below its condition (cyclomatic complexity 14), and its
+  employment-history and debt-to-income lines run well past 80
+  characters. max_loan nests the term, credit-score, bankruptcy and
+  score-band checks (an if/else ladder inside else branches) to
+  complexity 11. screen_batch tests every applicant id against the
+  watch-list *list* inside its loop (linear search per item, quadratic
+  overall). Flatten both decision functions with guard clauses / early
+  returns, extract small helpers (for example the profile checks and the
+  score-band lookup) so no function exceeds complexity 10, look watch-listed
+  ids up in a set, and keep lines within 80 characters. New helpers need
+  Google-style docstrings and full type annotations. Decisions, reasons,
+  loan amounts, error messages and batch grouping order must stay exactly
+  as pinned by the read-only test suite.
+
+language: python
+max_steps: 20
+split: train       # train | test (held-out for eval)
+difficulty: medium
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+graders:
+  complexity:
+    weight: 0.55
+  style:
+    weight: 0.30
+  coverage:
+    weight: 0.15
+
+eff_config:
+  decay_rate: 0.4 # eff = max(0, 1 - (steps/max_steps) * 0.4)
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["eligibility.py"]
+    message: "eligibility.py must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

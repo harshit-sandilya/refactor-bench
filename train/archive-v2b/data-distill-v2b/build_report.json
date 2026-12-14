@@ -1,0 +1,212 @@
+{
+  "episodes_in": 175,
+  "task_examples": {
+    "train": 508,
+    "valid": 46
+  },
+  "replay_examples": {
+    "train": 169,
+    "valid": 15
+  },
+  "dropped_too_long": 6,
+  "valid_tasks": [
+    "dup-warehouse-stock",
+    "guard-cinema-seating",
+    "lint-playlist-manager"
+  ],
+  "per_task": {
+    "deadcode-flight-booking": {
+      "episodes": 6,
+      "turns": 23,
+      "recovery_turns": 10,
+      "search_miss_turns": 8,
+      "mean_score": 1.0
+    },
+    "deadcode-parking-garage": {
+      "episodes": 7,
+      "turns": 33,
+      "recovery_turns": 20,
+      "search_miss_turns": 9,
+      "mean_score": 1.0
+    },
+    "deadcode-recipe-scaler": {
+      "episodes": 7,
+      "turns": 33,
+      "recovery_turns": 23,
+      "search_miss_turns": 6,
+      "mean_score": 1.0
+    },
+    "dispatch-text-adventure": {
+      "episodes": 7,
+      "turns": 15,
+      "recovery_turns": 11,
+      "search_miss_turns": 2,
+      "mean_score": 0.863
+    },
+    "dup-csv-schema-validator": {
+      "episodes": 7,
+      "turns": 3,
+      "recovery_turns": 3,
+      "search_miss_turns": 1,
+      "mean_score": 0.799
+    },
+    "dup-grade-reports": {
+      "episodes": 6,
+      "turns": 13,
+      "recovery_turns": 4,
+      "search_miss_turns": 4,
+      "mean_score": 0.893
+    },
+    "dup-warehouse-stock": {
+      "episodes": 7,
+      "turns": 13,
+      "recovery_turns": 11,
+      "search_miss_turns": 2,
+      "mean_score": 0.89
+    },
+    "extract-payroll-function": {
+      "episodes": 7,
+      "turns": 16,
+      "recovery_turns": 10,
+      "search_miss_turns": 2,
+      "mean_score": 0.942
+    },
+    "godclass-chess-game": {
+      "episodes": 6,
+      "turns": 9,
+      "recovery_turns": 7,
+      "search_miss_turns": 5,
+      "mean_score": 0.936
+    },
+    "godclass-rate-limiter": {
+      "episodes": 4,
+      "turns": 14,
+      "recovery_turns": 12,
+      "search_miss_turns": 0,
+      "mean_score": 0.77
+    },
+    "godclass-url-shortener": {
+      "episodes": 7,
+      "turns": 11,
+      "recovery_turns": 7,
+      "search_miss_turns": 1,
+      "mean_score": 0.991
+    },
+    "guard-cinema-seating": {
+      "episodes": 6,
+      "turns": 11,
+      "recovery_turns": 11,
+      "search_miss_turns": 0,
+      "mean_score": 0.913
+    },
+    "guard-hotel-reservation": {
+      "episodes": 7,
+      "turns": 21,
+      "recovery_turns": 16,
+      "search_miss_turns": 2,
+      "mean_score": 1.0
+    },
+    "guard-loan-eligibility": {
+      "episodes": 6,
+      "turns": 16,
+      "recovery_turns": 15,
+      "search_miss_turns": 1,
+      "mean_score": 0.707
+    },
+    "lint-library-catalog": {
+      "episodes": 5,
+      "turns": 8,
+      "recovery_turns": 3,
+      "search_miss_turns": 1,
+      "mean_score": 1.0
+    },
+    "lint-playlist-manager": {
+      "episodes": 5,
+      "turns": 14,
+      "recovery_turns": 10,
+      "search_miss_turns": 6,
+      "mean_score": 1.0
+    },
+    "lint-weather-station": {
+      "episodes": 7,
+      "turns": 20,
+      "recovery_turns": 15,
+      "search_miss_turns": 5,
+      "mean_score": 1.0
+    },
+    "mixed-dependency-resolver": {
+      "episodes": 7,
+      "turns": 25,
+      "recovery_turns": 16,
+      "search_miss_turns": 2,
+      "mean_score": 0.934
+    },
+    "mixed-gitlog-parser": {
+      "episodes": 7,
+      "turns": 23,
+      "recovery_turns": 12,
+      "search_miss_turns": 1,
+      "mean_score": 0.981
+    },
+    "style-gym-membership": {
+      "episodes": 7,
+      "turns": 37,
+      "recovery_turns": 25,
+      "search_miss_turns": 4,
+      "mean_score": 1.0
+    },
+    "style-survey-stats": {
+      "episodes": 7,
+      "turns": 15,
+      "recovery_turns": 14,
+      "search_miss_turns": 7,
+      "mean_score": 0.963
+    },
+    "style-unit-converter": {
+      "episodes": 7,
+      "turns": 16,
+      "recovery_turns": 12,
+      "search_miss_turns": 1,
+      "mean_score": 1.0
+    },
+    "types-event-scheduler": {
+      "episodes": 6,
+      "turns": 21,
+      "recovery_turns": 16,
+      "search_miss_turns": 2,
+      "mean_score": 0.981
+    },
+    "types-markdown-table": {
+      "episodes": 7,
+      "turns": 25,
+      "recovery_turns": 17,
+      "search_miss_turns": 8,
+      "mean_score": 1.0
+    },
+    "types-password-policy": {
+      "episodes": 7,
+      "turns": 32,
+      "recovery_turns": 17,
+      "search_miss_turns": 13,
+      "mean_score": 1.0
+    }
+  },
+  "filters": {
+    "trajectories": [
+      "results/teacher/sonnet-train/trajectories.jsonl",
+      "results/teacher/sonnet-recovery/trajectories.jsonl"
+    ],
+    "out": "train/data/distill",
+    "min_score": 0.1,
+    "max_per_task": 40,
+    "valid_tasks": "lint-playlist-manager,guard-cinema-seating,dup-warehouse-stock",
+    "valid_frac": 0.1,
+    "max_seq": 12288,
+    "tokenizer": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+    "learn_actions": "",
+    "replay": "train/data/replay/all.jsonl",
+    "replay_frac": 0.25,
+    "search_miss_frac": 1.0,
+    "seed": 0
+  }
+}

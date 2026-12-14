@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/types-event-scheduler"
+version = "1.0.0"
+description = "A calendar scheduling package (events.py models events and merges busy intervals, scheduler.py holds per-person calendars and finds free meeting slots) was written without type hints: none of the public functions or methods in either module annotate their parameters or return types. On top of that, "
+authors = []
+keywords = ["refactoring", "python", "train", "style", "lint", "coverage"]
+
+[metadata]
+split = "train"
+difficulty = "medium"
+max_steps = 20
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

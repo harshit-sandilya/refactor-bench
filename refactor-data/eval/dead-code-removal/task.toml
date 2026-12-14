@@ -1,0 +1,33 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "refactor-bench/dead-code-removal"
+version = "1.0.0"
+description = "A small billing service (pricing.py and invoices.py) has accumulated dead code over several releases. Both modules contain imports that are never used, local variables that are assigned but never read, statements that can never execute because they follow a return, raise or continue, and several top"
+authors = []
+keywords = ["refactoring", "python", "eval", "symbol", "lint", "coverage"]
+
+[metadata]
+split = "eval"
+difficulty = "easy"
+max_steps = 15
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 900.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

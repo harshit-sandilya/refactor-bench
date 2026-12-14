@@ -1,0 +1,45 @@
+slug: deadcode-flight-booking
+name: "Flight Booking Dead-Code Removal"
+description: >
+  A flight seat-booking service (seatmap.py and booking.py) carries dead
+  code from retired features. seatmap.py imports a module it never uses,
+  keeps a random-seat kiosk helper and a group seat-hold class that
+  nothing calls (plus the import only that helper needs), assigns a local
+  variable it never reads while parsing labels, and has a statement after
+  a raise. booking.py imports json without using it, keeps a retired
+  loyalty-discount function and a CSV manifest exporter that nobody calls
+  (and the csv/io imports only the exporter needs), defines a module-level
+  variable nothing reads, computes two locals that are never used, and has
+  statements after a return and after a continue. Remove all of it.
+  "Done" means: no unused imports or variables, no unreachable statements,
+  no unreferenced top-level functions/classes, a clean ruff run, and the
+  public API exercised by the read-only test suite behaving exactly as
+  before.
+
+language: python
+max_steps: 15
+split: train
+difficulty: easy
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+graders:
+  symbol:
+    weight: 0.55
+  lint:
+    weight: 0.30
+  coverage:
+    weight: 0.15
+
+eff_config:
+  decay_rate: 0.5
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["seatmap.py", "booking.py"]
+    message: "seatmap.py and booking.py must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

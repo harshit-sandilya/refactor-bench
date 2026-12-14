@@ -1,13 +1,87 @@
-.vscode
-.omc
-__pycache__
-.venv/
-venv/
-*.egg-info
-.ruff_cache
-.mypy_cache
-.pytest_cache
-.claude
+# ---------------------------------------------------------------------------
+# refactor-bench: base -> distill (SFT) -> GRPO, eval on Refactor Bench + general benchmarks
+# Rule of thumb: commit code, task definitions, configs and summary results;
+# keep weights, raw datasets, environments and raw run logs out of git.
+# ---------------------------------------------------------------------------
 
-*.pyc
+# --- OS / editors / agents ------------------------------------------------
 .DS_Store
+.vscode/
+.idea/
+*.swp
+.claude/
+.omc/
+
+# --- Secrets ---------------------------------------------------------------
+# The pipeline reads ANTHROPIC_API_KEY / OPENAI_API_KEY / HF_TOKEN from the env.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Python ----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+.ipynb_checkpoints/
+
+# --- Virtual environments & tool installs ----------------------------------
+.venv/
+.venv-*/
+venv/
+tools/agent-venv/
+node_modules/
+
+# --- Model weights & checkpoints (push these to the HF Hub, not git) -------
+*.safetensors
+*.gguf
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.npz
+train/adapters/
+train/**/fused*/
+
+# Old training rounds: keep adapter_config.json, best_checkpoint.txt and reports;
+# drop the tokenised SFT data (regenerate with train/build_sft.py).
+train/archive-*/**/*.jsonl
+
+# --- Datasets & caches -----------------------------------------------------
+# raw Magicoder download (~200 MB) + HF cache; replay/ is built from it by the
+# pipeline, distill/ by train/build_sft.py from teacher trajectories
+train/data/_src/
+train/data/replay/
+train/data/distill/
+.cache/
+wandb/
+
+# --- Logs ------------------------------------------------------------------
+*.log
+train/logs/
+# ...except the benchmark logs scripts/make_report.py parses
+!results/benchmarks/**/*.log
+
+# --- Eval / benchmark outputs ----------------------------------------------
+# Keep summaries (rb_summary.json, grpo_rounds.jsonl, teacher summary/trajectories,
+# benchmark reports, results/README.md); drop raw Harbor jobs (containers' sessions,
+# verifier output), which are large and regenerable.
+jobs/
+results/**/harbor/
+results/**/logs/
+results/training/ckpt-select/
+
+# Third-party benchmark checkouts cloned by benchmarks/*.sh
+benchmarks/vendor/
+
+# --- refactoring_environment sandbox scratch -------------------------------
+.sandbox_test/
+dist/
+build/

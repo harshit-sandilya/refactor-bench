@@ -1,0 +1,46 @@
+slug: lint-library-catalog
+name: "Library Catalogue Lint Cleanup"
+description: >
+  catalog.py manages a library's titles, copies and loans. It fails
+  `ruff check --select F,E,W,B` with 19 violations: two imports on one line
+  (one of them, json, unused), a regex with invalid escape sequences in a
+  normal string, a function defined twice (normalise_title — only the
+  second definition is ever used), a type comparison with ==, two
+  `not x in y` membership tests and a `not x is None` identity test, an
+  ambiguous variable named `l`, date.today() evaluated once in a default
+  argument, a getattr call with a constant attribute name, an unused local
+  variable, a lambda assigned to a name inside a loop that captures the
+  loop variables, and three overlong lines. A private helper
+  (_format_isbn13) is never called. Fix every violation and remove the dead
+  helper without changing behaviour: error messages, due dates, fines,
+  search order and the text of reminders and stock lines are pinned by the
+  read-only tests. Done means ruff reports zero violations and all tests
+  pass.
+
+language: python
+max_steps: 15
+split: train        # train | test (held-out for eval)
+difficulty: easy
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+graders:
+  lint:
+    weight: 0.60
+  symbol:
+    weight: 0.25
+  coverage:
+    weight: 0.15
+
+eff_config:
+  decay_rate: 0.5 # eff = max(0, 1 - (steps/max_steps) * 0.5)
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["catalog.py"]
+    message: "catalog.py must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

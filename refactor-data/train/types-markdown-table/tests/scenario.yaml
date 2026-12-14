@@ -1,0 +1,45 @@
+slug: types-markdown-table
+name: "Markdown Table Renderer Type Annotation Pass"
+description: >
+  cells.py and table.py render lists of row mappings as GitHub-flavoured
+  markdown tables (cell escaping, truncation, number and flag formatting,
+  column alignment and padding). Docstrings are in place, but not a single
+  public function or method carries type hints: all twelve public
+  functions and methods (escape_cell, truncate, format_number, format_flag,
+  display_width, Column.cell_text, Column.rule, Column.pad,
+  parse_alignments, infer_columns, render_table, render_pairs) lack both
+  parameter and return annotations. Add precise annotations to every
+  public function and method (for example str / int / bool, list[str],
+  Mapping[str, Any] for rows, Sequence[Column] | None for optional column
+  lists, Callable[[Any], str] | None for formatters), keep lines within 80
+  characters and the existing Google-style docstrings intact, and leave
+  behaviour unchanged so the read-only test suite still passes.
+
+language: python
+max_steps: 15
+split: train       # train | test (held-out for eval)
+difficulty: easy
+
+# step_score = 0.8 · Σ w_i · grader_i.score + 0.2 · efficiency − penalties
+graders:
+  style:
+    weight: 0.85
+  coverage:
+    weight: 0.15
+
+eff_config:
+  decay_rate: 0.4 # eff = max(0, 1 - (steps/max_steps) * 0.4)
+
+invariants:
+  - type: no_edit
+    paths: ["tests/"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["cells.py"]
+    message: "cells.py must not be deleted or renamed."
+  - type: file_exists
+    paths: ["table.py"]
+    message: "table.py must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

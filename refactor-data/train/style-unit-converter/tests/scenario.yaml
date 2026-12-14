@@ -1,0 +1,52 @@
+slug: style-unit-converter
+name: "Unit Converter Style Enforcement"
+description: >
+  A unit-conversion library split over units.py (unit tables) and
+  converter.py (conversion functions) breaks the Google Python Style Guide.
+  units.py: no module docstring, constants that are not UPPER_CASE
+  (Kelvin_Offset, rankine_ratio) and CamelCase module dicts (LengthFactors,
+  MassFactors), an exception class whose name does not end in "Error", a
+  public function without a docstring, a docstring summary longer than 80
+  characters, a generator whose multi-line docstring has no blank line after
+  the summary and says "Returns:" instead of "Yields:", and missing type
+  hints. converter.py: the local `units` import placed before the standard
+  library imports, `import re, sys` on one line (sys is unused), importing
+  the OrderedDict class instead of the collections module, a lower-case
+  constant (default_precision), a camelCase helper (_splitNumber), a
+  12-branch if-chain in convert_temperature whose cyclomatic complexity
+  exceeds 10, a nested comprehension, a bare except, a mutable list default,
+  a semicolon joining two statements, trailing whitespace, three public
+  functions without docstrings and missing annotations on most public
+  functions. Fix all of them without changing behaviour: conversion results,
+  error messages and exception base classes (ValueError / LookupError) are
+  pinned by the read-only tests, which use only the public functions, so
+  constants, classes and private helpers may be renamed.
+
+language: python
+max_steps: 25
+split: train        # train | test (held-out for eval)
+difficulty: medium
+
+graders:
+  style:
+    weight: 0.60
+  lint:
+    weight: 0.20
+  coverage:
+    weight: 0.15
+  symbol:
+    weight: 0.05
+
+eff_config:
+  decay_rate: 0.4
+
+invariants:
+  - type: no_edit
+    paths: ["tests/", "tests/**"]
+    message: "The test suite is read-only — fix the source, not the tests."
+  - type: file_exists
+    paths: ["units.py", "converter.py"]
+    message: "units.py and converter.py must not be deleted or renamed."
+
+test_paths:
+  - "tests/"

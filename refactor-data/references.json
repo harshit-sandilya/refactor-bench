@@ -1,0 +1,142 @@
+{
+  "dead-code-removal": {
+    "q_noop": 0.18,
+    "q_oracle": 1.0
+  },
+  "deadcode-flight-booking": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "deadcode-parking-garage": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "deadcode-recipe-scaler": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "dispatch-text-adventure": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "dup-csv-schema-validator": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "dup-grade-reports": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "dup-warehouse-stock": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "duplicate-logic-extraction": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "extract-payroll-function": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "god-class-split": {
+    "q_noop": 0.15,
+    "q_oracle": 0.9812
+  },
+  "godclass-chess-game": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "godclass-rate-limiter": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "godclass-url-shortener": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "guard-cinema-seating": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "guard-clause-flattening": {
+    "q_noop": 0.17,
+    "q_oracle": 1.0
+  },
+  "guard-hotel-reservation": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "guard-loan-eligibility": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "lint-cleanup": {
+    "q_noop": 0.1,
+    "q_oracle": 0.9977
+  },
+  "lint-cleanup-v2": {
+    "q_noop": 0.18,
+    "q_oracle": 1.0
+  },
+  "lint-library-catalog": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "lint-playlist-manager": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "lint-weather-station": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "mixed-dependency-resolver": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "mixed-gitlog-parser": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "module-decompose": {
+    "q_noop": 0.1429,
+    "q_oracle": 1.0
+  },
+  "snake-case-rename": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "style-enforcement": {
+    "q_noop": 0.1364,
+    "q_oracle": 0.9482
+  },
+  "style-gym-membership": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "style-survey-stats": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "style-unit-converter": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "type-annotation-pass": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "types-event-scheduler": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "types-markdown-table": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  },
+  "types-password-policy": {
+    "q_noop": 0.15,
+    "q_oracle": 1.0
+  }
+}

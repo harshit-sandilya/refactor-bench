@@ -1,0 +1,5 @@
+lr_schedule:
+  name: cosine_decay
+  warmup: 21
+  warmup_init: 0.0
+  arguments: [5e-5, 190, 5e-06]
